@@ -1,0 +1,162 @@
+.plan {
+  --plan-accent: #a6380b;
+  --plan-rule: #cbc6bb;
+  background: #efede6;
+}
+
+.plan-intro,
+.plan-business {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 60px);
+}
+
+.plan-intro {
+  align-items: center;
+}
+
+.plan h2 {
+  text-wrap: pretty;
+}
+
+.plan-figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #1c1a18;
+  color: #efede6;
+}
+
+.plan-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plan-figure figcaption {
+  padding: 11px 16px;
+  font-size: 13px;
+}
+
+.plan-targets,
+.plan-prices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 0;
+}
+
+.plan-targets > div,
+.plan-prices > div {
+  border-top: 1px solid var(--plan-rule);
+  padding-top: 10px;
+}
+
+.plan dt {
+  color: var(--mute2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.plan dd {
+  margin: 4px 0 0;
+  color: var(--plan-accent);
+  font: 700 clamp(20px, 2.35vw, 33px)/1.16 var(--num);
+}
+
+.plan-targets dd {
+  white-space: nowrap;
+}
+
+.plan-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  min-height: 44px;
+  color: var(--plan-accent);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.plan-sub {
+  margin-top: clamp(44px, 6vw, 74px);
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.plan-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 24px;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 clamp(42px, 6vw, 72px);
+}
+
+.plan-steps li {
+  border-top: 2px solid var(--plan-rule);
+  padding-top: 12px;
+}
+
+.plan-steps time {
+  color: var(--plan-accent);
+  font: 700 clamp(23px, 2.75vw, 37px)/1.15 var(--num);
+}
+
+.plan-steps h4 {
+  margin: 5px 0 8px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.plan-steps p,
+.plan-business p:not(.plan-seed-amount) {
+  color: var(--mute2);
+}
+
+.plan-steps p,
+.plan-seed p:last-child {
+  margin: 0;
+}
+
+.plan-business {
+  border-top: 1px solid var(--plan-rule);
+  padding-top: 30px;
+}
+
+.plan-prices dd {
+  font-size: clamp(17px, 2.05vw, 24px);
+}
+
+.plan-seed {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--plan-rule);
+  border-radius: 13px;
+  background: #f8f6f0;
+}
+
+.plan-seed-amount {
+  margin: 0 0 14px;
+  color: var(--plan-accent);
+  font: 700 clamp(38px, 5vw, 68px)/1.02 var(--num);
+}
+
+@media (max-width: 860px) {
+  .plan-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .plan-intro,
+  .plan-business {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 350px) {
+  .plan-targets dd {
+    white-space: normal;
+  }
+}

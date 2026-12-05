@@ -1,4 +1,4 @@
-/* VoidReach 官网 · 实时废墟场景（three.js r149）v3 写实版
+/* RubbleEye 官网 · 实时废墟场景（three.js r149）
    单位 m。千层饼式坍塌：六层楼板压在一起，最底层楼板下是 22–29 cm 的空腔；
    空腔里两侧碎石堆到板底，只剩一条窄缝，藤蔓沿共享地图中的中心线生长。
    画面经后期处理：外景是夜间救援现场，进入空腔后是内窥镜画面（只有尖端 LED 照明）。 */
@@ -7,13 +7,22 @@
   const TR = (z, e) => (window.LMI ? LMI.T(z, e) : z);
   const cv = document.getElementById('gl');
   const body = document.body;
-  if (!T || !TX) { body.classList.add('nogl'); return; }
-  let R;
-  try { R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); } catch (e) { body.classList.add('nogl'); return; }
+  const thBtn = document.getElementById('thBtn');
+  function setSceneAvailable(available) {
+    body.classList.toggle('nogl', !available);
+    if (thBtn) thBtn.disabled = !available;
+  }
+  if (!L || !T || !TX || !cv) { setSceneAvailable(false); return; }
   const lite = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const POST = R.capabilities.isWebGL2;
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1 : 1.5));
+  let R;
+  try {
+    R = new T.WebGLRenderer({ canvas: cv, antialias: !lite, powerPreference: lite ? 'default' : 'high-performance' });
+  } catch (error) {
+    setSceneAvailable(false);
+    return;
+  }
+  const POST = R.capabilities.isWebGL2 && R.extensions.has('EXT_color_buffer_float');
   R.physicallyCorrectLights = true;
   if (!POST) { R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; }
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
@@ -43,7 +52,7 @@
                  mix(mix(hh3(i+vec3(0,0,1)),hh3(i+vec3(1,0,1)),f.x),mix(hh3(i+vec3(0,1,1)),hh3(i+vec3(1,1,1)),f.x),f.y),f.z); }\n`;
 
   /* ---------- 贴图 ---------- */
-  function tex(canvas, rep, srgb = true) { const t = new T.CanvasTexture(canvas); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); if (srgb) t.encoding = T.sRGBEncoding; return t; }
+  function tex(canvas, rep, srgb = true) { const t = new T.CanvasTexture(canvas); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = Math.min(lite ? 4 : 12, R.capabilities.getMaxAnisotropy()); if (srgb) t.encoding = T.sRGBEncoding; return t; }
   const canvas = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; };
   const TS = lite ? 256 : 512;
   const cA = TX.concrete(TS, { base: '#8b8881', seed: 21, dust: .22, cracks: 4 });
@@ -86,7 +95,7 @@
   const cGlow = canvas(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.15, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
 
   /* ---------- 材质：朝上的面自动积灰 ---------- */
-  const DUSTC = new T.Color(.2, .187, .165);
+  const DUSTC = new T.Color(.176, .164, .146);
   function dusty(m, amt = .75, sc = 3) {
     m.onBeforeCompile = s => {
       s.uniforms.uDustC = { value: DUSTC };
@@ -98,10 +107,14 @@
         vWP = (modelMatrix * wp_).xyz;`);
       s.fragmentShader = 'varying vec3 vWP; uniform vec3 uDustC;\n' + NOISE + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 wN = inverseTransformDirection(normal, viewMatrix);
-          float n = vn3(vWP * ${sc.toFixed(2)}) * .6 + vn3(vWP * ${(sc * 5.3).toFixed(2)}) * .4;
-          float dk = clamp(smoothstep(.0, .85, wN.y + (n - .5) * .9) * ${amt.toFixed(2)}, 0., 1.);
-          diffuseColor.rgb = mix(diffuseColor.rgb, uDustC * (.8 + n * .4), dk);
-          roughnessFactor = mix(roughnessFactor, 1., dk); metalnessFactor *= 1. - dk; }`);
+          float deposits = vn3(vWP * ${sc.toFixed(2)});
+          float grain = vn3(vWP * ${(sc * 5.3).toFixed(2)});
+          float n = mix(deposits, grain, .32);
+          float dk = smoothstep(.05, .88, wN.y + (n - .5) * 1.1) * ${amt.toFixed(2)};
+          vec3 dustyColor = mix(uDustC * (.56 + n * .7), diffuseColor.rgb, .46);
+          diffuseColor.rgb = mix(diffuseColor.rgb, dustyColor, dk);
+          roughnessFactor = clamp(mix(roughnessFactor, .94, dk) + (grain - .5) * .12, .06, 1.);
+          metalnessFactor *= 1. - dk; }`);
     };
     m.customProgramCacheKey = () => 'dusty' + amt + '_' + sc;
     return m;
@@ -109,13 +122,13 @@
   const std = (o, amt, sc) => dusty(new T.MeshStandardMaterial(o), amt, sc);
   const mSlab = std({ map: tex(cA, 1), bumpMap: tex(cA, 1, false), bumpScale: .014, roughness: .93 }, .8, 2.5);
   const mSlab2 = std({ map: tex(cB, 1), bumpMap: tex(cB, 1, false), bumpScale: .016, roughness: .95 }, .8, 2.5);
-  const mCeil = new T.MeshStandardMaterial({ map: tex(cB, 1), bumpMap: tex(cB, 1, false), bumpScale: .02, roughness: .96 });
+  const mCeil = std({ map: tex(cB, 1), bumpMap: tex(cB, 1, false), bumpScale: .017, roughness: .94 }, .2, 3.6);
   const mGround = std({ map: tex(cG, 30), bumpMap: tex(cG, 30, false), bumpScale: .03, roughness: 1 }, .6, 1.2);
   const mDebD = std({ map: tex(cA, 1), bumpMap: tex(cA, 1, false), bumpScale: .012, color: lin(0x777777), roughness: .92 }, .85, 6);
   const mRubFloor = std({ map: tex(cR, 1), bumpMap: tex(cR, 1, false), bumpScale: .012, roughness: 1 }, .85, 4);
   const mDeb = std({ map: tex(cA, 1), bumpMap: tex(cA, 1, false), bumpScale: .012, roughness: .92 }, .85, 6);
   const mRock = std({ map: tex(cG, 4), bumpMap: tex(cA, 4, false), bumpScale: .006, roughness: .95 }, .7, 9);
-  const mBrick = std({ map: tex(cBr, 1), roughness: .9 }, .7, 7);
+  const mBrick = std({ map: tex(cBr, 1), bumpMap: tex(cBr, 1, false), bumpScale: .008, roughness: .9 }, .7, 7);
   const mWall = std({ map: tex(cWall, 1), bumpMap: tex(cWall, 1, false), bumpScale: .01, roughness: .92 }, .5, 3);
   const mTile = std({ color: lin(0xcfc8ba), roughness: .3 }, .9, 9);
   const mGlassS = new T.MeshStandardMaterial({ color: lin(0x2b3a40), roughness: .05, metalness: .5 });
@@ -132,7 +145,16 @@
   const mVine = std({ map: tex(fab, 1), roughness: .55, bumpMap: tex(fab, 1, false), bumpScale: .002 }, .32, 9);
   mVine.map.repeat.set(90, 1); mVine.bumpMap.repeat.set(90, 1);
   const mPocket = std({ color: lin(0x8a3408), roughness: .7 }, .3, 9);
-  const mAl = std({ color: lin(0xc7ccd0), roughness: .32, metalness: .85 }, .35, 6);
+  const cBrushed = canvas(128, 128, (g, w, h) => {
+    const r = TX.rng(705);
+    g.fillStyle = '#abb0b2'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y++) {
+      const v = 130 + Math.floor(r() * 73);
+      g.fillStyle = `rgb(${v},${v + 3},${v + 5})`;
+      g.fillRect(0, y, w, 1);
+    }
+  });
+  const mAl = std({ map: tex(cBrushed, 1), color: lin(0xe1e5e6), roughness: .36, metalness: .68 }, .35, 6);
   const mDark = std({ color: lin(0x1b1d1f), roughness: .5, metalness: .2 }, .45, 6);
   const mBump = new T.MeshStandardMaterial({ color: lin(0xff8a4c), roughness: .8 });
   const mGlass = new T.MeshStandardMaterial({ color: lin(0x0c1418), roughness: .05, metalness: .9 });
@@ -140,6 +162,7 @@
   const mPanel = new T.MeshBasicMaterial({ color: new T.Color(14, 11, 7.5) });
   const mSleeve = std({ color: lin(0x3b4048), roughness: .97 }, .8, 10);
   const mSkin = std({ color: lin(0x6e5848), roughness: .9 }, .3, 14);
+  const mNail = new T.MeshStandardMaterial({ color: lin(0x837468), roughness: .65 });
 
   /* ---------- 热像材质 ---------- */
   const thMats = new Map();
@@ -420,7 +443,7 @@
   for (const f of [.07, .2, .34, .47, .61, .76, .88]) {
     const [x, z] = clAt(f), [dx, dz] = clDir(f), sx = -dz, sz = dx, o = (rnd() - .5) * .3;
     const cx = x + sx * o, cz = z + sz * o, sz2 = .35 + rnd() * .3;
-    const m = new T.Mesh(new T.PlaneGeometry(sz2, sz2 * .8), mSpall); m.rotation.set(Math.PI / 2, 0, rnd() * 3); m.position.set(cx, ceil(cx, cz) - .002, cz); m.receiveShadow = true; scene.add(m);
+    const m = new T.Mesh(new T.PlaneGeometry(sz2, sz2 * .8), mSpall); m.rotation.set(Math.PI / 2, 0, rnd() * 3); m.position.set(cx, ceil(cx, cz) - .002, cz); m.receiveShadow = true; scene.add(m); noTh.push(m);
     for (let a = -2; a <= 2; a++) for (const dir of [0, 1]) { const off = a * .07; const p0 = dir ? new T.Vector3(cx + off, 0, cz - sz2 * .35) : new T.Vector3(cx - sz2 * .4, 0, cz + off); const p1 = dir ? new T.Vector3(cx + off, 0, cz + sz2 * .35) : new T.Vector3(cx + sz2 * .4, 0, cz + off); p0.y = ceil(p0.x, p0.z) - .009 - dir * .008; p1.y = ceil(p1.x, p1.z) - .009 - dir * .008; const mid = p0.clone().lerp(p1, .5); mid.y -= rnd() < .3 ? .03 + rnd() * .05 : 0; rebarG.push(new T.TubeGeometry(new T.QuadraticBezierCurve3(p0, mid, p1), 6, .0045, 4)); }
   }
   for (const f of [.13, .27, .4, .55, .69, .82, .93]) {
@@ -604,10 +627,37 @@
 
   /* ---------- 被困者（只露出前臂和手，覆着粉尘） ---------- */
   { const [hx, hz] = L.victim.hand, [ax, az] = L.victim.arm, len = Math.hypot(ax - hx, az - hz);
-    const arm = add(new T.Mesh(new T.CapsuleGeometry(.036, len, 6, 12), mSleeve), 31); arm.rotation.x = Math.PI / 2; arm.position.set((hx + ax) / 2, .04, (hz + az) / 2 + .03);
-    const palm = add(new T.Mesh(new T.SphereGeometry(1, 16, 12), mSkin), 34); palm.scale.set(.042, .018, .05); palm.position.set(hx, .024, hz - .01); palm.rotation.y = .15;
-    for (let i = 0; i < 4; i++) { const f = add(new T.Mesh(new T.CapsuleGeometry(.0085, .045 - Math.abs(i - 1.5) * .006, 4, 8), mSkin), 34); f.rotation.set(Math.PI / 2 + .35, 0, 0); f.position.set(hx - .027 + i * .018, .016, hz - .07 + Math.abs(i - 1.5) * .004); }
-    const th = add(new T.Mesh(new T.CapsuleGeometry(.009, .03, 4, 8), mSkin), 34); th.rotation.set(Math.PI / 2, 0, .9); th.position.set(hx + .045, .02, hz - .02);
+    const arm = add(new T.Mesh(new T.CapsuleGeometry(.033, len, 7, 14), mSleeve), 31);
+    arm.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(ax - hx, 0, az - hz).normalize());
+    arm.position.set((hx + ax) / 2, .038, (hz + az) / 2 + .04);
+    const palm = add(new T.Mesh(new T.SphereGeometry(1, 24, 16), mSkin), 34);
+    palm.scale.set(.042, .016, .047); palm.position.set(hx, .027, hz - .014); palm.rotation.set(-.09, -.12, -.08);
+    const digits = [
+      [-.029, -.059, .024, .034, -.011, .0074],
+      [-.012, -.067, .031, .043, -.005, .0082],
+      [.008, -.066, .033, .05, .004, .009],
+      [.027, -.057, .031, .043, .012, .0088],
+      [.034, -.023, .026, .031, .035, .010],
+    ];
+    const ellipsoid = new T.SphereGeometry(1, 16, 12);
+    const axis = new T.Vector3(0, 1, 0);
+    const digitPart = (a, b, width) => {
+      const m = add(new T.Mesh(ellipsoid, mSkin), 34);
+      m.position.copy(a).lerp(b, .5);
+      m.scale.set(width, a.distanceTo(b) * .5 + width * .68, width * .82);
+      m.quaternion.setFromUnitVectors(axis, b.clone().sub(a).normalize());
+    };
+    for (const [x, z, y, length, spread, width] of digits) {
+      const a = new T.Vector3(hx + x, y, hz + z);
+      const joint = a.clone().add(new T.Vector3(spread * .53, .003, -length * .55));
+      const end = a.clone().add(new T.Vector3(spread, .012 - y, -length));
+      digitPart(a, joint, width);
+      digitPart(joint, end, width * .81);
+      const nail = new T.Mesh(ellipsoid, mNail);
+      nail.position.copy(end).lerp(joint, .21); nail.position.y += width * .61;
+      nail.scale.set(width * .57, .0015, width * .85); nail.rotation.y = Math.atan2(-spread, length);
+      add(nail, 33, false);
+    }
     const P = []; for (let i = 0; i < 16; i++) { const s = .012 + rnd() * .03; P.push([hx + (rnd() - .5) * .12, .06 + rnd() * .025, hz + .06 + rnd() * .32, s, s * .7, s, ...rot3()]); } inst(geoR[0], mRock, P, 11);
   }
 
@@ -628,13 +678,18 @@
     legs.push(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(1.15, 1.05, -1.7), new T.Vector3(1.15, 1.32, -1.7)), 1, .014, 6));
     scene.add(reg(new T.Mesh(merge(legs), mDark), 15));
     const hd = reg(new T.Mesh(new T.BoxGeometry(.3, .2, .08), mDark), 40); hd.position.set(1.15, 1.42, -1.68); hd.lookAt(0, .15, .4); scene.add(hd);
-    const pn = new T.Mesh(new T.PlaneGeometry(.26, .16), mPanel); pn.position.set(0, 0, .041); hd.add(pn);
+    const pn = new T.Mesh(new T.PlaneGeometry(.26, .16), mPanel); pn.position.set(0, 0, .041); hd.add(pn); noTh.push(pn);
   } scene.add(base);
   const tip = new T.Group(); {
-    const sh = reg(new T.Mesh(new T.CylinderGeometry(.046, .046, .062, 24), mAl), 24); sh.rotation.x = Math.PI / 2; tip.add(sh);
-    const bp = reg(new T.Mesh(new T.TorusGeometry(.037, .011, 10, 24), mBump), 22); bp.position.z = .036; tip.add(bp);
+    const radial = lite ? 24 : 40;
+    const sh = reg(new T.Mesh(new T.CylinderGeometry(.043, .043, .058, radial), mAl), 24); sh.rotation.x = Math.PI / 2; tip.add(sh);
+    const band = reg(new T.Mesh(new T.TorusGeometry(.0405, .004, 8, radial), mDark), 22); band.position.z = -.022; tip.add(band);
+    const trim = reg(new T.Mesh(new T.TorusGeometry(.0418, .0022, 8, radial), mAl), 24); trim.position.z = -.03; tip.add(trim);
+    const bp = reg(new T.Mesh(new T.TorusGeometry(.0363, .0097, 12, radial), mBump), 22); bp.position.z = .028; tip.add(bp);
     const gl = reg(new T.Mesh(new T.CircleGeometry(.03, 20), mGlass), 22); gl.position.z = .033; tip.add(gl);
-    for (let i = 0; i < 4; i++) { const l = new T.Mesh(new T.SphereGeometry(.0045, 8, 6), mLed); const a = i / 4 * Math.PI * 2 + .78; l.position.set(Math.cos(a) * .022, Math.sin(a) * .022, .034); tip.add(l); }
+    const grip = reg(new T.Mesh(new T.CylinderGeometry(.041, .0385, .015, radial), mDark), 22); grip.rotation.x = Math.PI / 2; grip.position.z = -.029; tip.add(grip);
+    const lens = reg(new T.Mesh(new T.SphereGeometry(.009, 20, 12), mGlass), 23, false); lens.scale.z = .37; lens.position.z = .036; tip.add(lens);
+    for (let i = 0; i < 4; i++) { const l = new T.Mesh(new T.SphereGeometry(.0043, 8, 6), mLed); const a = i / 4 * Math.PI * 2 + .78; l.position.set(Math.cos(a) * .022, Math.sin(a) * .022, .035); tip.add(l); noTh.push(l); }
     const cb = reg(new T.Mesh(new T.BoxGeometry(.016, .012, .022), mDark), 20); cb.position.set(0, .05, -.02); tip.add(cb);
   } scene.add(tip);
 
@@ -642,11 +697,13 @@
   const hemi = new T.HemisphereLight(lin(0x7d8ca3), lin(0x2a241d), .2); scene.add(hemi);
   const moon = new T.DirectionalLight(lin(0x9db2d4), .25); moon.position.set(-8, 12, -6); scene.add(moon);
   const flood = new T.SpotLight(lin(0xe4ebff), 750, 70, .24, .6, 2); flood.position.set(-12, 8.5, -9); flood.target.position.set(2.6, .8, 1.6);
-  flood.castShadow = true; flood.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048); flood.shadow.bias = -.0003; flood.shadow.normalBias = .02; flood.shadow.camera.near = 6; flood.shadow.camera.far = 40; scene.add(flood, flood.target);
+  flood.castShadow = true; flood.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048); flood.shadow.bias = -.0003; flood.shadow.normalBias = .014; flood.shadow.camera.near = 6; flood.shadow.camera.far = 40;
+  // Static rubble fills the fixed floodlight's shadow map. The moving tip has its own light.
+  flood.shadow.autoUpdate = false; flood.shadow.needsUpdate = true; scene.add(flood, flood.target);
   const work = new T.SpotLight(lin(0xffc48a), 26, 14, .62, .7, 2); work.position.set(1.15, 1.42, -1.62); work.target.position.set(-.1, .1, .3); scene.add(work, work.target);
   const far1 = new T.PointLight(lin(0xff8a3c), 650, 50, 2); far1.position.set(6, 6.5, 26); scene.add(far1);
   const far2 = new T.PointLight(lin(0xff7a30), 380, 45, 2); far2.position.set(-5, 5.5, 17.5); if (!lite) scene.add(far2);
-  const flash = new T.SpotLight(lin(0xfff0d8), 40, 16, .3, .55, 2); flash.castShadow = true; flash.shadow.mapSize.set(lite ? 512 : 1024, lite ? 512 : 1024); flash.shadow.bias = -.0005; flash.shadow.normalBias = .004; flash.shadow.camera.near = .02; scene.add(flash, flash.target);
+  const flash = new T.SpotLight(lin(0xfff3e6), 40, 16, .3, .55, 2); flash.castShadow = true; flash.shadow.mapSize.set(lite ? 512 : 1024, lite ? 512 : 1024); flash.shadow.bias = -.00032; flash.shadow.normalBias = .0022; flash.shadow.camera.near = .035; scene.add(flash, flash.target);
   const tipL = new T.PointLight(lin(0xfff1dc), .06, .9, 2); scene.add(tipL);
   const camL = new T.PointLight(lin(0xffe6c8), 0, .7, 2); scene.add(camL);
 
@@ -668,19 +725,19 @@
   // 烟尘层
   const smokeTex = new T.CanvasTexture(cSmoke), smokes = [], SMC = lin(0x8d949c);
   for (let i = 0; i < (lite ? 14 : 26); i++) {
-    const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, color: lin(0x8d949c), transparent: true, opacity: .07 + rnd() * .1, depthWrite: false, fog: true }));
+    const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, color: lin(0x8d949c), transparent: true, opacity: .045 + rnd() * .08, depthWrite: false, fog: true }));
     const big = rnd() < .4; s.position.set(-9 + rnd() * 24, big ? 2 + rnd() * 6 : .4 + rnd() * 2.6, -2 + rnd() * 18); s.scale.setScalar(big ? 8 + rnd() * 8 : 2.5 + rnd() * 4);
     s.material.rotation = rnd() * 6; s.userData = { v: (rnd() - .3) * .06, r: (rnd() - .5) * .02, o: s.material.opacity, y0: s.position.y };
     scene.add(s); smokes.push(s); noTh.push(s);
   }
   const glowTex = new T.CanvasTexture(cGlow);
   const glowSp = (c, k, p, sc, fog = false) => { const m = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: lin(c).multiplyScalar(k), blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog })); m.position.copy(p); m.scale.setScalar(sc); scene.add(m); noTh.push(m); return m; };
-  glowSp(0xffc48a, 2.5, new T.Vector3(1.15, 1.42, -1.6), .7);
+  glowSp(0xffc48a, .75, new T.Vector3(1.15, 1.42, -1.64), .56);
   /* ---------- 火场：火光 + 烟柱 + 应急灯 + 救援灯架 + 头灯 ---------- */
   const fires = [], cols = [], strobes = [], lamps = [], heads = [];
   const FIRES = [[6, 7, 28.5, 1.0], [-5, 6, 19.5, .8], [26, 8.5, 23, 1.1], [-14, 5, 35, 1.0], [16, 6, 43, 1.2], [2, 10, 50, 1.4], [37, 5, 38, .8]];
   for (const [x, y, z, k] of FIRES) {
-    const halo = glowSp(0xff5a14, 1.0, new T.Vector3(x, y + 1.2 * k, z), 9 * k), core = glowSp(0xffb45a, 2.2, new T.Vector3(x, y + .4 * k, z), 2.4 * k);
+    const halo = glowSp(0xff5a14, .72, new T.Vector3(x, y + 1.2 * k, z), 8 * k), core = glowSp(0xffb45a, 1.65, new T.Vector3(x, y + .4 * k, z), 2.1 * k);
     const fl = []; for (let i = 0; i < 3; i++) { const f = glowSp(0xff9a3c, 2.2, new T.Vector3(x + (i - 1) * .7 * k, y + .9 * k, z), 1); f.userData = { k, i }; fl.push(f); }
     fires.push({ halo, core, fl, k, ph: rnd() * 9 });
     for (let i = 0; i < (lite ? 6 : 10); i++) {
@@ -691,7 +748,13 @@
   for (const [x, y, z, ph] of [[2, 5.6, 19, 0], [6.2, 5.1, 18.5, 330]]) {
     const r = glowSp(0xff1a10, 1.8, new T.Vector3(x, y, z), .7), b = glowSp(0x2a5aff, 2.2, new T.Vector3(x + .8, y, z), .7); strobes.push({ r, b, ph });
   }
-  for (const [x, y, z] of [[-4, 8.2, 15], [9.5, 8.7, 15.5], [22.5, 7.7, 19]]) lamps.push(glowSp(0xe8f0ff, 1.5, new T.Vector3(x, y, z), 1.5));
+  const lampHousing = new T.BoxGeometry(.43, .19, .18), lampFace = new T.PlaneGeometry(.36, .13);
+  for (const [x, y, z] of [[-4, 8.2, 15], [9.5, 8.7, 15.5], [22.5, 7.7, 19]]) {
+    const shell = add(new T.Mesh(lampHousing, mDark), 29, false, false);
+    shell.position.set(x, y, z); shell.lookAt(x * .4, 1.2, -1.5);
+    const face = new T.Mesh(lampFace, mLed); face.position.z = .092; shell.add(face); noTh.push(face);
+    lamps.push(glowSp(0xe8f0ff, .55, new T.Vector3(x, y, z - .12), .87));
+  }
   for (let i = 0; i < 14; i++) { const x = -10 + rnd() * 40, z = 13 + rnd() * 8; const h = glowSp(0xfff0d0, 2.4, new T.Vector3(x, 1.2 + rnd() * 1.6, z), .22 + rnd() * .15); h.userData = { x, z, y: h.position.y, ph: rnd() * 9, sp: .00025 + rnd() * .0004 }; heads.push(h); }
   const craneL = glowSp(0xff2a1a, 2.2, BG.crane, .9);
   glowSp(0xd8e2ff, 1.2, new T.Vector3(-24, 9, 40), 3);
@@ -703,7 +766,7 @@
       void main(){ vec4 w=modelMatrix*vec4(position,1.); vec4 mv=viewMatrix*w; float b=amb;
         for(int i=0;i<3;i++){ vec3 d=w.xyz-lP[i]; float dl=max(length(d),.02); float c=dot(d/dl,lD[i]); b+=lI[i]*smoothstep(lC[i],mix(lC[i],1.,.35),c)/(dl*dl); }
         vB=b; gl_PointSize=max(1.,size*aS*scale/max(-mv.z,.01)); gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: 'uniform vec3 col; varying float vB; void main(){ vec2 p=gl_PointCoord-.5; float a=smoothstep(.5,.0,length(p)); gl_FragColor=vec4(col*vB*a,1.); }' });
+    fragmentShader: 'uniform vec3 col; varying float vB; void main(){ vec2 p=gl_PointCoord-.5; float a=1.-smoothstep(0.,.5,length(p)); gl_FragColor=vec4(col*vB*a,1.); }' });
   const dustN = lite ? 1400 : 3600, dg = new T.BufferGeometry(), dp = new Float32Array(dustN * 3), ds = new Float32Array(dustN), dv = new Float32Array(dustN);
   for (let i = 0; i < dustN; i++) { dp[i * 3] = rnd() - .5; dp[i * 3 + 1] = rnd() - .5; dp[i * 3 + 2] = rnd() - .5; ds[i] = .4 + rnd() ** 3 * 2.4; dv[i] = .2 + rnd(); }
   dg.setAttribute('position', new T.BufferAttribute(dp, 3)); dg.setAttribute('aS', new T.BufferAttribute(ds, 1));
@@ -715,11 +778,14 @@
   tg.setAttribute('position', new T.BufferAttribute(tp, 3)); tg.setAttribute('aS', new T.BufferAttribute(ts, 1));
   const trickle = new T.Points(tg, dustMat.clone()); trickle.material.uniforms = dustMat.uniforms; trickle.frustumCulled = false; scene.add(trickle); noTh.push(trickle);
 
-  /* ---------- 后期：色调映射、镜头畸变、色差、暗角、低照度噪点 ---------- */
+  /* ---------- 后期：色调映射、镜头与低照度噪点 ---------- */
   let rt = null, pScene, pMat;
   const qCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   if (POST) {
-    rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: lite ? 0 : 4 });
+    const gl = R.getContext();
+    const counts = lite ? [] : gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) || [];
+    const samples = counts.find(count => count <= 4) || 0;
+    rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples });
     pMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false,
       uniforms: { tD: { value: rt.texture }, res: { value: new T.Vector2(1, 1) }, time: { value: 0 }, ins: { value: 0 }, expo: { value: 1 }, shock: { value: 0 } },
       vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }',
@@ -728,52 +794,84 @@
         vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
         vec3 srgb(vec3 c){ c=max(c,0.); return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); }
         void main(){
-          float asp=res.x/res.y; vec2 c=(vU-.5)*vec2(asp,1.); float r2=dot(c,c);
-          float k=mix(.03,.2,ins); vec2 cd=c*(1.+k*r2)/(1.+k*.5); vec2 uv=cd/vec2(asp,1.)+.5;
-          vec2 dir=cd/vec2(asp,1.); float ca=mix(.004,.014,ins)*(.3+r2)+shock*.01;
+          vec2 dir=vU-.5;
+          vec2 c=dir*res/max(res.x,res.y);
+          float r2=dot(c,c);
+          float lens=mix(.025,.12,ins)*(r2-.20);
+          vec2 uv=vU+dir*lens;
+          float ca=(.0015+ins*.004)*r2+shock*.0025;
           vec3 col=vec3(texture2D(tD,uv+dir*ca).r,texture2D(tD,uv).g,texture2D(tD,uv-dir*ca).b)*expo;
-          float l=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(l),col,mix(.72,.66,ins));
-          col*=mix(vec3(.94,1.,1.08),vec3(1.08,1.,.86),ins);
+          float l=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(l),col,mix(.91,.83,ins));
+          col*=mix(vec3(.96,1.,1.045),vec3(1.035,1.,.93),ins);
           col=srgb(aces(col));
-          float vg=1.-smoothstep(mix(.35,.16,ins),mix(1.15,.82,ins),length(c));
-          col*=mix(mix(.3,.05,ins),1.,vg);
+          float vg=1.-smoothstep(mix(.24,.15,ins),.61,length(c));
+          col*=mix(mix(.64,.43,ins),1.,vg);
           float lum=dot(col,vec3(.299,.587,.114)); float t=fract(time*7.31);
           float n=h12(gl_FragCoord.xy+t*vec2(931.,577.))-.5;
-          vec3 cn=vec3(h12(gl_FragCoord.xy*1.3+t*311.),h12(gl_FragCoord.xy*.7+t*173.),h12(gl_FragCoord.xy*1.9+t*97.))-.5;
-          col+=n*mix(.035,.085,ins)*(1.-lum*.75)+cn*.03*ins*(1.-lum);
-          col=col*.975+vec3(.011,.0105,.0095);
+          col+=n*mix(.010,.030,ins)*(1.-lum*.86);
+          col=col*.991+vec3(.0045,.004,.0035);
           gl_FragColor=vec4(col,1.); }` });
     pScene = new T.Scene(); pScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), pMat));
   }
 
   /* ---------- 热像合成 ---------- */
-  const thRT = new T.WebGLRenderTarget(160, 120, { minFilter: T.NearestFilter, magFilter: T.NearestFilter });
+  const TH_W = 160, TH_H = 120;
+  const thRT = new T.WebGLRenderTarget(TH_W, TH_H, { minFilter: T.NearestFilter, magFilter: T.NearestFilter });
   const qScene = new T.Scene();
-  const qMat = new T.ShaderMaterial({ uniforms: { tex: { value: thRT.texture }, amt: { value: 0 }, wipe: { value: 1 } }, transparent: true, depthTest: false,
+  const qMat = new T.ShaderMaterial({ uniforms: { tex: { value: thRT.texture }, region: { value: new T.Vector4() }, amt: { value: 0 }, wipe: { value: 1 } }, transparent: true, depthTest: false,
     vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader: 'uniform sampler2D tex; uniform float amt; uniform float wipe; varying vec2 vU; void main(){ vec4 c=texture2D(tex,vU); float a=amt*step(1.-vU.y,wipe); float edge=smoothstep(.012,0.,abs((1.-vU.y)-wipe))*step(wipe,.999); gl_FragColor=vec4(mix(c.rgb,vec3(1.),edge*.8),max(a,edge*amt)); }' });
+    fragmentShader: 'uniform sampler2D tex; uniform vec4 region; uniform float amt; uniform float wipe; varying vec2 vU; void main(){ vec4 c=texture2D(tex,region.xy+vU*region.zw); float a=amt*step(1.-vU.y,wipe); float edge=(1.-smoothstep(0.,.012,abs((1.-vU.y)-wipe)))*step(wipe,.999); gl_FragColor=vec4(mix(c.rgb,vec3(1.),edge*.45),max(a,edge*amt)); }' });
   qScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), qMat));
 
   /* ---------- 交互状态 ---------- */
   const elL = document.getElementById('rL'), elP = document.getElementById('rP'), elM = document.getElementById('rM'), mL = document.getElementById('mL'), mP = document.getElementById('mP'), mM = document.getElementById('mM');
-  const thBtn = document.getElementById('thBtn'), thT = document.getElementById('thT'), thMsg = document.getElementById('thMsg');
+  const thT = document.getElementById('thT'), thMsg = document.getElementById('thMsg');
   const dark = document.getElementById('dark');
+  const hero = document.getElementById('top');
   let mouse = new T.Vector2(0, 0), hasMouse = false, thermal = 0, thTarget = 0, wipe = 1, autoTh = 0, arrivedOnce = false;
   const T0 = performance.now(), INTRO_L = 4.2, INTRO_MS = 20000;   // 首屏：藤蔓自动向废墟里长一段（约 20 s），之后由滚动接管
-  let Lcur = 0, last = performance.now(), visible = true, shockT = -1e9, shockDone = false;
+  let Lcur = 0, last = performance.now(), visible = true, hasContext = true, shockT = -1e9, shockDone = false;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hasMouse = true; mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); }, { passive: true });
   function setThermal(on) { thTarget = on ? 1 : 0; wipe = 0; thBtn.setAttribute('aria-pressed', on); body.classList.toggle('thermal', on); }
   thBtn.addEventListener('click', () => { autoTh = 0; setThermal(thTarget < .5); });
-  addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') && !body.classList.contains('day')) { autoTh = 0; setThermal(thTarget < .5); } });
+  addEventListener('keydown', e => { if (!thBtn.disabled && (e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') && !body.classList.contains('day')) { autoTh = 0; setThermal(thTarget < .5); } });
+  cv.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    hasContext = false;
+    autoTh = thermal = 0;
+    setThermal(false);
+    setSceneAvailable(false);
+  });
+  cv.addEventListener('webglcontextrestored', () => {
+    hasContext = true;
+    flood.shadow.needsUpdate = true;
+    setSceneAvailable(true);
+    resize();
+  });
 
-  function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); thRT.setSize(160, Math.max(60, Math.round(160 / cam.aspect)));
-    if (rt) { const v = R.getDrawingBufferSize(new T.Vector2()); rt.setSize(v.x, v.y); pMat.uniforms.res.value.copy(v); } }
+  function resize() {
+    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
+    const budget = lite ? 1.35e6 : 3.3e6;
+    const ratio = Math.min(devicePixelRatio || 1, lite ? 1.35 : 2, Math.sqrt(budget / (w * h)));
+    R.setDrawingBufferSize(w, h, ratio);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+    const tw = Math.min(TH_W, Math.max(1, Math.round(TH_H * cam.aspect)));
+    const th = Math.min(TH_H, Math.max(1, Math.round(TH_W / cam.aspect)));
+    const tx = Math.floor((TH_W - tw) / 2), ty = Math.floor((TH_H - th) / 2);
+    thRT.viewport.set(tx, ty, tw, th);
+    qMat.uniforms.region.value.set(tx / TH_W, ty / TH_H, tw / TH_W, th / TH_H);
+    if (rt) {
+      const v = R.getDrawingBufferSize(new T.Vector2());
+      rt.setSize(v.x, v.y);
+      pMat.uniforms.res.value.copy(v);
+    }
+  }
   addEventListener('resize', resize); resize();
 
   const ray = new T.Raycaster(); const hitList = thermalList.filter(m => !m.isInstancedMesh && m !== vine && m !== pocket && !m.userData.noHit);
   const v3 = new T.Vector3(), v4 = new T.Vector3(), up = new T.Vector3(0, 1, 0);
   const HERO_P = new T.Vector3(-3.0, 1.35, -6.2), HERO_T = new T.Vector3(-.16, 1.12, 1.28);
-  const smooth = t => t * t * (3 - 2 * t);
   function progress() {
     const r = dark.getBoundingClientRect(), span = dark.offsetHeight - innerHeight * 1.8;
     return Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
@@ -793,6 +891,7 @@
   let thLabelT = 0, rayN = 0;
   function frame(now) {
     requestAnimationFrame(frame);
+    if (document.hidden) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     const p = progress();
     const dr = dark.getBoundingClientRect();
@@ -809,20 +908,23 @@
     const Ls = (visible ? Lcur : TOTAL).toFixed(2);
     elL.textContent = Ls; elP.textContent = press.toFixed(1); elM.textContent = mode;
     mL.textContent = Ls + ' m'; mP.textContent = press.toFixed(1) + ' kPa'; mM.textContent = mode;
-    if (!visible) return;
+    if (!visible || !hasContext) return;
+    // The concept image covers the canvas at the top until the view scrolls past it or thermal is enabled.
+    if (thTarget === 0 && hero.getBoundingClientRect().bottom >= innerHeight - .5) return;
 
     setDraw(Lcur);
     const tp = pointAt(Lcur), tt = tanAt(Lcur);
     tip.position.copy(tp).addScaledVector(tt, .03); tip.lookAt(v3.copy(tip.position).add(tt)); tip.visible = Lcur > .005;
 
     // 相机：远景（手持，轻微晃动）→ 跟随尖端（随生长轻微颠簸）
-    const b = Math.max(smooth(Math.min(1, Math.max(0, (p - .01) / .1))), RM ? 1 : smooth(Math.min(1, Math.max(0, (el - 500) / 3000))));   // 首屏先给一眼外景，随即俯冲进空腔
+    const b = Math.max(sstep(.01, .11, p), RM ? 1 : sstep(1800, 6800, el));   // 首屏掠过救援现场，随后贴近尖端视角
     const back = Math.min(.62, .25 + Lcur * .3);
     const side = new T.Vector3().crossVectors(tanAt(Lcur), up).normalize();
     const ar = sstep(TOTAL - 1.2, TOTAL, Lcur);   // 接近被困者：镜头偏到侧上方，让手露出来
     const cp = pointAt(Lcur - back).addScaledVector(side, -.06 - ar * .1); cp.y = .165 + ar * .05; const lookAt = pointAt(Lcur + .55); lookAt.y = .055;
     lookAt.lerp(v3.set(L.victim.hand[0], .03, L.victim.hand[1] + .05), ar * .75);
-    const mx = hasMouse ? mouse.x : Math.sin(now / 2600) * .5, my = hasMouse ? mouse.y : Math.sin(now / 1900) * .3;
+    const mx = RM ? 0 : hasMouse ? mouse.x : Math.sin(now / 2600) * .3;
+    const my = RM ? 0 : hasMouse ? mouse.y : Math.sin(now / 1900) * .18;
     const heroP = HERO_P.clone(); heroP.x += mx * .3; heroP.y += my * .12;
     if (!RM) { heroP.x += (vnoise(now / 900, 1, 0) - .5) * .03; heroP.y += (vnoise(now / 800, 2, 0) - .5) * .025; }
     cam.position.lerpVectors(heroP, cp.addScaledVector(side, mx * .015), b);
@@ -833,23 +935,24 @@
     const sk = Math.max(0, 1 - (now - shockT) / 1700), shake = sk * sk;
     if (shake > 0) { cam.position.x += (hash(now, 1, 0) - .5) * .012 * shake; cam.position.y += (hash(now, 2, 0) - .5) * .01 * shake; lk.x += (hash(now, 3, 0) - .5) * .05 * shake; }
     cam.lookAt(lk);
-    if (!RM && b > .5) cam.rotateZ((vnoise(Lcur * 3, 5, now / 1500) - .5) * .05 + shake * (hash(now, 4, 0) - .5) * .06);
-    const fov = 50 + b * 28; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
-    scene.fog.density = .024 + b * .034 + b * b * .53;
+    if (!RM && b > .5) cam.rotateZ((vnoise(Lcur * 3, 5, now / 1500) - .5) * .022 + shake * (hash(now, 4, 0) - .5) * .045);
+    const fov = 50 + b * 22; if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    scene.fog.density = .024 + b * .028 + b * b * .36;
     scene.fog.color.copy(FOG_OUT).lerp(FOG_IN, b); scene.background.copy(scene.fog.color);
     sky.position.copy(cam.position); sky.visible = b < .95;
     const outA = 1 - sstep(.3, .7, b);
-    beams.forEach(m => { m.visible = outA > 0; m.material.uniforms.amt.value = outA; m.material.uniforms.time.value = now / 1000; });
+    const fxTime = RM ? 0 : now;
+    beams.forEach(m => { m.visible = outA > 0; m.material.uniforms.amt.value = outA * .85; m.material.uniforms.time.value = fxTime / 1000; });
     for (const s of smokes) { const u = s.userData; s.visible = outA > 0; if (!RM) { s.position.x += u.v * dt; if (s.position.x > 16) s.position.x = -10; s.material.rotation += u.r * dt; s.position.y = u.y0 + Math.sin(now / 9000 + u.v * 99) * .3; } s.material.opacity = u.o * outA; v4.copy(s.position).sub(flood.position); const dl = v4.length(), cf = sstep(Math.cos(flood.angle * 1.3), 1, v4.dot(U.lD.value[0]) / dl); s.material.color.copy(SMC).multiplyScalar(.25 + cf * 2.2); }
 
     // 火场动画
-    for (const f of fires) { const fk = .8 + .2 * Math.sin(now / 130 + f.ph) * Math.sin(now / 77 + f.ph * 2) + (vnoise(now / 200, f.ph, 0) - .5) * .4; f.halo.material.opacity = outA * fk; f.core.material.opacity = outA * (.7 + fk * .3); f.halo.visible = f.core.visible = outA > 0;
-      f.fl.forEach(m => { const u = m.userData, w = .5 + vnoise(now / 150 + u.i * 7, f.ph, 1) * 1.1; m.visible = outA > 0; m.scale.set(.9 * f.k * w, 2.2 * f.k * w, 1); m.position.y = f.core.position.y + 1.0 * f.k * w * .5; m.material.opacity = outA * (.5 + w * .4); }); }
+    for (const f of fires) { const fk = .8 + .2 * Math.sin(fxTime / 130 + f.ph) * Math.sin(fxTime / 77 + f.ph * 2) + (vnoise(fxTime / 200, f.ph, 0) - .5) * .4; f.halo.material.opacity = outA * fk; f.core.material.opacity = outA * (.7 + fk * .3); f.halo.visible = f.core.visible = outA > 0;
+      f.fl.forEach(m => { const u = m.userData, w = .5 + vnoise(fxTime / 150 + u.i * 7, f.ph, 1) * 1.1; m.visible = outA > 0; m.scale.set(.9 * f.k * w, 2.2 * f.k * w, 1); m.position.y = f.core.position.y + 1.0 * f.k * w * .5; m.material.opacity = outA * (.5 + w * .4); }); }
     for (const sp of cols) { const u = sp.userData; sp.visible = outA > 0; if (!sp.visible) continue; const t = ((u.t0 + now * (RM ? 0 : 1.6e-5)) % 1), H = 34 * u.k; sp.position.set(u.x + t * t * 10 * u.w + Math.sin(u.r0 + t * 5) * 1.2, u.y + t * H, u.z + Math.cos(u.r0 + t * 4) * 1.5); sp.scale.setScalar((5 + t * 24) * u.k); sp.material.rotation = u.r0 + t; sp.material.opacity = outA * Math.sin(Math.PI * Math.min(1, t * 1.05)) ** .7 * .5; sp.material.color.setRGB(.5 * (1 - t) ** 2 + .05, .2 * (1 - t) ** 2 + .05, .1 * (1 - t) ** 2 + .055); }
-    for (const e of strobes) { const q = (now + e.ph) % 760; e.r.material.opacity = outA * ((q < 110 || (q > 190 && q < 300)) ? 1 : .06); e.b.material.opacity = outA * (((q > 380 && q < 490) || (q > 570 && q < 680)) ? 1 : .06); e.r.visible = e.b.visible = outA > 0; }
-    for (const m of lamps) { m.visible = outA > 0; m.material.opacity = outA * (.9 + .1 * Math.sin(now / 60)); }
-    for (const h of heads) { h.visible = outA > 0; h.material.opacity = outA * (.55 + .45 * Math.sin(now * .004 + h.userData.ph)); if (!RM) { h.position.x = h.userData.x + Math.sin(now * h.userData.sp + h.userData.ph) * 2.2; h.position.y = h.userData.y + Math.sin(now * h.userData.sp * 3 + h.userData.ph) * .15; } }
-    craneL.visible = outA > 0; craneL.material.opacity = outA * (((now % 2000) < 400) ? 1 : .1);
+    for (const e of strobes) { const q = Math.sin((fxTime + e.ph) * Math.PI / 1500); e.r.material.opacity = outA * (.24 + .55 * Math.max(0, q)); e.b.material.opacity = outA * (.24 + .55 * Math.max(0, -q)); e.r.visible = e.b.visible = outA > 0; }
+    for (const m of lamps) { m.visible = outA > 0; m.material.opacity = outA * (.94 + .06 * Math.sin(fxTime / 600)); }
+    for (const h of heads) { h.visible = outA > 0; h.material.opacity = outA * (.55 + .45 * Math.sin(fxTime * .004 + h.userData.ph)); if (!RM) { h.position.x = h.userData.x + Math.sin(now * h.userData.sp + h.userData.ph) * 2.2; h.position.y = h.userData.y + Math.sin(now * h.userData.sp * 3 + h.userData.ph) * .15; } }
+    craneL.visible = outA > 0; craneL.material.opacity = outA * (.32 + .32 * Math.sin(fxTime / 500) ** 2);
     // 灯：远景是探照灯 + 手电（跟随鼠标）；进入空腔后只剩尖端 LED
     if (b < .5) {
       ray.setFromCamera(hasMouse ? mouse : new T.Vector2(.15 + Math.sin(now / 1700) * .45, -.1 + Math.sin(now / 2300) * .2), cam);
@@ -860,11 +963,11 @@
     } else {
       flash.position.copy(tip.position).addScaledVector(tt, .04);
       flash.target.position.copy(pointAt(Lcur + 1.2)).addScaledVector(side, mx * .3); flash.target.position.y = .07 + my * .05;
-      flash.angle = .85; flash.distance = 5; flash.intensity = 2.6 * (1 - .55 * ar); flash.penumbra = .75;
+      flash.angle = .78; flash.distance = 5; flash.intensity = 3.1 * (1 - .54 * ar); flash.penumbra = .81;
     }
     tipL.position.copy(tip.position).addScaledVector(tt, .06); tipL.intensity = tip.visible ? .05 : 0;
-    camL.position.copy(cam.position); camL.intensity = .035 * b;
-    flood.intensity = 750 * (1 - b); work.intensity = 26 * (1 - b * .9); far1.intensity = 650 * (1 - b) * (.85 + (vnoise(now / 170, 3, 0) - .5) * .5); far2.intensity = 380 * (1 - b) * (.85 + (vnoise(now / 190, 9, 0) - .5) * .5); hemi.intensity = .2 * (1 - b * .8); moon.intensity = .25 * (1 - b);
+    camL.position.copy(cam.position); camL.intensity = .016 * b;
+    flood.intensity = 750 * (1 - b); work.intensity = 26 * (1 - b); far1.intensity = 650 * (1 - b) * (.85 + (vnoise(fxTime / 170, 3, 0) - .5) * .5); far2.intensity = 380 * (1 - b) * (.85 + (vnoise(fxTime / 190, 9, 0) - .5) * .5); hemi.intensity = .2 * (1 - b) + .013 * b; moon.intensity = .25 * (1 - b);
 
     // 粉尘：外景 12 m 范围，空腔里 0.9 m 范围
     const DS = b > .5 ? .9 : 12;
@@ -887,14 +990,16 @@
     R.autoClear = true;
     if (rt) {
       R.setRenderTarget(rt); R.render(scene, cam); R.setRenderTarget(null);
-      pMat.uniforms.time.value = now / 1000; pMat.uniforms.ins.value = b; pMat.uniforms.shock.value = shake; pMat.uniforms.expo.value = 1 + b * .6;
+      pMat.uniforms.time.value = fxTime / 1000; pMat.uniforms.ins.value = b; pMat.uniforms.shock.value = shake; pMat.uniforms.expo.value = 1.1 + b * .72;
       R.render(pScene, qCam);
     } else R.render(scene, cam);
     if (thermal > .01) {
       for (const m of noTh) m.userData.v = m.visible, m.visible = false; tipL.visible = false;
       for (const m of thermalList) m.material = m.userData.th;
       const bg = scene.background; scene.background = null; const fg = scene.fog; scene.fog = null;
-      R.setRenderTarget(thRT); R.setClearColor(0x120028, 1); R.clear(); R.render(scene, cam); R.setRenderTarget(null); R.setClearColor(0x000000, 1);
+      R.shadowMap.enabled = false;
+      R.setRenderTarget(thRT); R.setClearColor(0x120028, 1); R.render(scene, cam); R.setRenderTarget(null); R.setClearColor(0x000000, 1);
+      R.shadowMap.enabled = true;
       scene.background = bg; scene.fog = fg;
       for (const m of thermalList) m.material = m.userData.mat;
       for (const m of noTh) m.visible = m.userData.v; tipL.visible = true;

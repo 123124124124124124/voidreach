@@ -1,4 +1,4 @@
-/* VoidReach 官网 · 交互组件（与 3D 场景无关的部分） */
+/* RubbleEye 官网 · 交互组件（与 3D 场景无关的部分） */
 {
 const L = window.LM, I = window.LMI, T = I.T;
 const D = k => (I.lang() === 'en' && window.LM_EN && LM_EN.data && LM_EN.data[k]) || L[k];
@@ -100,7 +100,7 @@ for (const r of document.querySelectorAll('input[type=range]')) { const f = () =
   const X0 = -1.3, X1 = 4.6, Z0 = -1.1, Z1 = 9.3;
   const ORD = ['dog', 'ear', 'pole', 'crawl', 'vine'];
   const COL = { dog: '#ff9a5c', ear: '#5ed6c8', pole: '#f5c33b', crawl: '#9fb0bb', vine: '#ff6b1f' };
-  const NM = () => ({ dog: T('搜救犬', 'Search dog'), ear: T('侦听仪', 'Listening device'), pole: T('搜索摄像头', 'Search camera'), crawl: T('履带/蛇形机器人', 'Tracked/snake robot'), vine: T('VoidReach', 'VoidReach') });
+  const NM = () => ({ dog: T('搜救犬', 'Search dog'), ear: T('侦听仪', 'Listening device'), pole: T('搜索摄像头', 'Search camera'), crawl: T('履带/蛇形机器人', 'Tracked/snake robot'), vine: T('RubbleEye', 'RubbleEye') });
   const RES = () => ({ dog: T('示警一大片', 'Flags a wide area'), ear: T('圈出大致范围', 'Narrows to a rough area'), pole: T('3.4 m 处撞上断柱', 'Hits the column at 3.4 m'), crawl: T('半路被卡住', 'Stuck halfway'), vine: T(`示意：按设计走到被困者身边（路径 ${L.total.toFixed(1)} m）`, `Illustration: reaches the person by design (path ${L.total.toFixed(1)} m)`) });
   const OUT = { dog: 'p', ear: 'p', pole: 'n', crawl: 'n', vine: 'd' };
   const OUTT = () => ({ p: ['◐', T('只知道大概位置', 'Only a rough idea where')], n: ['✕', T('没到达，看不到人', 'Cannot reach or see')], d: ['◌', T('设计目标：绕过障碍到达', 'Design goal: get past obstacles')] });
@@ -135,7 +135,7 @@ for (const r of document.querySelectorAll('input[type=range]')) { const f = () =
     host.innerHTML = ORD.map(k => { const C = tl[k], o = OUT[k]; return `<article class="tcc${k === 'vine' ? ' v' : ''}"><h4><i style="background:${COL[k]}"></i>${esc(nm[k])}</h4><div class="fg">${scene(k)}</div><div class="out o${o}"><b>${ot[o][0]} ${ot[o][1]}</b><span>${esc(rs[k])}</span></div><details><summary>${T('为什么', 'Why')}</summary><p><em>${T('能做', 'Can')}</em>${esc(C.can)}</p><p><em>${k === 'vine' ? T('边界', 'Limits') : T('做不到', 'Cannot')}</em>${esc(C.cannot)}</p></details></article>`; }).join('');
     mat();
   }
-  // 对比表（依据本场景示意和各手段“能做/做不到”的说明，非实测；VoidReach 为设计目标）
+  // 对比表（依据本场景示意和各手段“能做/做不到”的说明，非实测；RubbleEye 为设计目标）
   function mat() {
     const nm = NM(), rs = RES();
     const qs = [T('知道大概哪一片有人', 'Knows roughly where someone is'), T('找到确切位置', 'Finds the exact spot'), T('看见人、判断状态', 'Sees the person and their state'), T('能过拐角和障碍', 'Gets past bends and obstacles')];
@@ -143,7 +143,7 @@ for (const r of document.querySelectorAll('input[type=range]')) { const f = () =
     const sym = { y: ['●', T('能', 'Yes')], p: ['◐', T('部分', 'Partly')], n: ['○', T('不能', 'No')], x: ['—', T('不进入空腔', 'Stays outside')], d: ['◌', T('设计目标', 'Design goal')] };
     const head = `<div class="r h"><span></span><span>${T('这个场景里的结果', 'Result in this scene')}</span>${qs.map(q => `<span>${q}</span>`).join('')}</div>`;
     const rows = ORD.map(k => `<div class="r${k === 'vine' ? ' v' : ''}"><span class="nm"><i style="background:${COL[k]}"></i>${nm[k]}</span><span class="rs">${rs[k]}</span>${RATE[k].map((c, i) => `<span class="c r${c}" title="${sym[c][1]}"><em class="q">${qs2[i]}</em><b aria-hidden="true">${sym[c][0]}</b><small>${sym[c][1]}</small></span>`).join('')}</div>`).join('');
-    $('#tcMat').innerHTML = `<div class="grid" role="group" aria-label="${T('五种手段对比表', 'Comparison table of the five methods')}">${head}${rows}</div><p class="note">${T('● 能　◐ 部分　○ 不能　◌ 设计目标　— 不进入空腔。依据上面五张图和各卡片“为什么”里的说明整理，不是实测对比；VoidReach 一栏是设计目标，有待盲测验证。搜救犬和侦听仪擅长第一步（大范围预警），摄像头和机器人擅长近处查看；VoidReach 要补的是中间那一段：拐过弯、绕过障碍，走到人身边。', '● Yes  ◐ Partly  ○ No  ◌ Design goal  — Stays outside the void. Compiled from the five maps above and the “Why” notes on each card, not a measured comparison; the VoidReach row is a design target still to be validated by blind trials. Dogs and listening devices are good at step one (wide-area alert), cameras and robots at close-up viewing; VoidReach aims at the part in between: getting past bends and obstacles to the person.')}</p>`;
+    $('#tcMat').innerHTML = `<div class="grid" role="group" aria-label="${T('五种手段对比表', 'Comparison table of the five methods')}">${head}${rows}</div><p class="note">${T('● 能　◐ 部分　○ 不能　◌ 设计目标　— 不进入空腔。依据上面五张图和各卡片“为什么”里的说明整理，不是实测对比；RubbleEye 一栏是设计目标，有待盲测验证。搜救犬和侦听仪擅长第一步（大范围预警），摄像头和机器人擅长近处查看；RubbleEye 要补的是中间那一段：拐过弯、绕过障碍，走到人身边。', '● Yes  ◐ Partly  ○ No  ◌ Design goal  — Stays outside the void. Compiled from the five maps above and the “Why” notes on each card, not a measured comparison; the RubbleEye row is a design target still to be validated by blind trials. Dogs and listening devices are good at step one (wide-area alert), cameras and robots at close-up viewing; RubbleEye aims at the part in between: getting past bends and obstacles to the person.')}</p>`;
     $('#tcLeg').innerHTML = `<b>${T('怎么看这五张图', 'How to read the five maps')}</b><span>${T('每张都是同一处楼板空腔的俯视示意（想象把上面的楼板揭开往下看）', 'Each is a top-down sketch of the same void between slabs (imagine lifting off the slab above)')}</span><span><i class="lg en"></i>${T('入口在上方', 'Entry at the top')}</span><span><i class="lg ob"></i>${T('灰块：挡路的柱、梁、楼板', 'Grey blocks: column, beam, slab in the way')}</span><span><i class="lg sv"></i>${T('橙色光点：被困者', 'Orange glow: the trapped person')}</span>`;
   }
   const par = host.closest('.tc'), replay = () => { host.classList.remove('go'); void host.offsetWidth; host.classList.add('go'); };
