@@ -1,4 +1,4 @@
-/* RubbleEye 官网 · 中英切换
+/* VoidReach 官网 · 中英切换
    静态文字：带 data-i 的元素，英文在 window.LM_EN.s[key]（innerHTML）与 LM_EN.s[key + '@属性名']（属性）。
    动态文字：各组件调用 LMI.T(中文, 英文)，并用 LMI.on(fn) 在切换后重绘。
    语言选择顺序：URL ?lang= → 本地记忆 → 浏览器语言（非中文时用英文）。 */
