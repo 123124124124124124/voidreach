@@ -100,8 +100,8 @@ for (const r of document.querySelectorAll('input[type=range]')) { const f = () =
   const X0 = -1.3, X1 = 4.6, Z0 = -1.1, Z1 = 9.3;
   const ORD = ['dog', 'ear', 'pole', 'crawl', 'vine'];
   const COL = { dog: '#ff9a5c', ear: '#5ed6c8', pole: '#f5c33b', crawl: '#9fb0bb', vine: '#ff6b1f' };
-  const NM = () => ({ dog: T('搜救犬', 'Search dog'), ear: T('侦听仪', 'Listening device'), pole: T('搜索摄像头', 'Search camera'), crawl: T('履带/蛇形机器人', 'Tracked/snake robot'), vine: T('VoidReach', 'VoidReach') });
-  const RES = () => ({ dog: T('示警一大片', 'Flags a wide area'), ear: T('圈出大致范围', 'Narrows to a rough area'), pole: T('3.4 m 处撞上断柱', 'Hits the column at 3.4 m'), crawl: T('半路被卡住', 'Stuck halfway'), vine: T(`示意：按设计走到被困者身边（路径 ${L.total.toFixed(1)} m）`, `Illustration: reaches the person by design (path ${L.total.toFixed(1)} m)`) });
+  const NM = () => ({ dog: T('搜救犬', 'Search dog'), ear: T('侦听仪', 'Listening device'), pole: T('搜索摄像头', 'Search camera'), crawl: T('履带/蛇形机器人', 'Tracked/snake robot'), vine: 'VoidReach' });
+  const RES = () => ({ dog: T('示警一大片', 'Flags a wide area'), ear: T('圈出大致范围', 'Narrows to a rough area'), pole: T('距入口 3.4 m 处遇断柱', 'Column 3.4 m from entry'), crawl: T('示意：途中受阻', 'Example: blocked en route'), vine: T(`示意路径：${L.total.toFixed(1)} m，转两个弯`, `Illustrated path: ${L.total.toFixed(1)} m, two bends`) });
   const OUT = { dog: 'p', ear: 'p', pole: 'n', crawl: 'n', vine: 'd' };
   const OUTT = () => ({ p: ['◐', T('只知道大概位置', 'Only a rough idea where')], n: ['✕', T('没到达，看不到人', 'Cannot reach or see')], d: ['◌', T('设计目标：绕过障碍到达', 'Design goal: get past obstacles')] });
   const RATE = { dog: ['y', 'n', 'n', 'x'], ear: ['y', 'p', 'n', 'x'], pole: ['n', 'n', 'n', 'n'], crawl: ['n', 'n', 'n', 'n'], vine: ['d', 'd', 'd', 'd'] };
@@ -135,15 +135,15 @@ for (const r of document.querySelectorAll('input[type=range]')) { const f = () =
     host.innerHTML = ORD.map(k => { const C = tl[k], o = OUT[k]; return `<article class="tcc${k === 'vine' ? ' v' : ''}"><h4><i style="background:${COL[k]}"></i>${esc(nm[k])}</h4><div class="fg">${scene(k)}</div><div class="out o${o}"><b>${ot[o][0]} ${ot[o][1]}</b><span>${esc(rs[k])}</span></div><details><summary>${T('为什么', 'Why')}</summary><p><em>${T('能做', 'Can')}</em>${esc(C.can)}</p><p><em>${k === 'vine' ? T('边界', 'Limits') : T('做不到', 'Cannot')}</em>${esc(C.cannot)}</p></details></article>`; }).join('');
     mat();
   }
-  // 对比表（依据本场景示意和各手段“能做/做不到”的说明，非实测；VoidReach 为设计目标）
+  // 本场景是示意，非实测；VoidReach 为设计目标。
   function mat() {
     const nm = NM(), rs = RES();
-    const qs = [T('知道大概哪一片有人', 'Knows roughly where someone is'), T('找到确切位置', 'Finds the exact spot'), T('看见人、判断状态', 'Sees the person and their state'), T('能过拐角和障碍', 'Gets past bends and obstacles')];
-    const qs2 = [T('大致区域', 'Area'), T('确切位置', 'Exact spot'), T('看见人', 'Sees person'), T('过障碍', 'Past obstacles')];
+    const qs = [T('知道大概哪一片有人', 'Identifies a search area'), T('估算被困者位置', 'Estimates the person’s position'), T('看见人、判断状态', 'Sees the person and their state'), T('能过拐角和障碍', 'Gets past bends and obstacles')];
+    const qs2 = [T('大致区域', 'Area'), T('位置估算', 'Position estimate'), T('看见人', 'Sees person'), T('过障碍', 'Past obstacles')];
     const sym = { y: ['●', T('能', 'Yes')], p: ['◐', T('部分', 'Partly')], n: ['○', T('不能', 'No')], x: ['—', T('不进入空腔', 'Stays outside')], d: ['◌', T('设计目标', 'Design goal')] };
     const head = `<div class="r h"><span></span><span>${T('这个场景里的结果', 'Result in this scene')}</span>${qs.map(q => `<span>${q}</span>`).join('')}</div>`;
     const rows = ORD.map(k => `<div class="r${k === 'vine' ? ' v' : ''}"><span class="nm"><i style="background:${COL[k]}"></i>${nm[k]}</span><span class="rs">${rs[k]}</span>${RATE[k].map((c, i) => `<span class="c r${c}" title="${sym[c][1]}"><em class="q">${qs2[i]}</em><b aria-hidden="true">${sym[c][0]}</b><small>${sym[c][1]}</small></span>`).join('')}</div>`).join('');
-    $('#tcMat').innerHTML = `<div class="grid" role="group" aria-label="${T('五种手段对比表', 'Comparison table of the five methods')}">${head}${rows}</div><p class="note">${T('● 能　◐ 部分　○ 不能　◌ 设计目标　— 不进入空腔。依据上面五张图和各卡片“为什么”里的说明整理，不是实测对比；VoidReach 一栏是设计目标，有待盲测验证。搜救犬和侦听仪擅长第一步（大范围预警），摄像头和机器人擅长近处查看；VoidReach 要补的是中间那一段：拐过弯、绕过障碍，走到人身边。', '● Yes  ◐ Partly  ○ No  ◌ Design goal  — Stays outside the void. Compiled from the five maps above and the “Why” notes on each card, not a measured comparison; the VoidReach row is a design target still to be validated by blind trials. Dogs and listening devices are good at step one (wide-area alert), cameras and robots at close-up viewing; VoidReach aims at the part in between: getting past bends and obstacles to the person.')}</p>`;
+    $('#tcMat').innerHTML = `<div class="grid" role="group" aria-label="${T('五种手段对比表', 'Comparison table of the five methods')}">${head}${rows}</div><p class="note">${T('● 能　◐ 部分　○ 不能　◌ 设计目标　— 不进入空腔。表中结果仅为这处空腔的示意，不是实测对比。VoidReach 现场版的定位误差目标不超过行进路径长度的 10%，仍待盲测验证。', '● Yes  ◐ Partly  ○ No  ◌ Design goal  — Stays outside the void. These examples illustrate one layout, not measured performance. The VoidReach field model targets a location error of at most 10% of the distance traveled. Blind trials are still ahead.')}</p>`;
     $('#tcLeg').innerHTML = `<b>${T('怎么看这五张图', 'How to read the five maps')}</b><span>${T('每张都是同一处楼板空腔的俯视示意（想象把上面的楼板揭开往下看）', 'Each is a top-down sketch of the same void between slabs (imagine lifting off the slab above)')}</span><span><i class="lg en"></i>${T('入口在上方', 'Entry at the top')}</span><span><i class="lg ob"></i>${T('灰块：挡路的柱、梁、楼板', 'Grey blocks: column, beam, slab in the way')}</span><span><i class="lg sv"></i>${T('橙色光点：被困者', 'Orange glow: the trapped person')}</span>`;
   }
   const par = host.closest('.tc'), replay = () => { host.classList.remove('go'); void host.offsetWidth; host.classList.add('go'); };
@@ -224,8 +224,8 @@ for (const r of document.querySelectorAll('input[type=range]')) { const f = () =
     const h = +H.value, p = +Pp.value, w = Math.PI * (D - h) / 2, F = p * 1000 * w / 100, kg = F / 9.81;
     $('#lfHo').textContent = h.toFixed(1) + ' cm'; $('#lfPo').textContent = p + ' kPa';
     $('#lfW').textContent = w.toFixed(1); $('#lfF').textContent = fmt(Math.round(F)); $('#lfK').textContent = fmt(Math.round(kg));
-    const z = $('#lfZone'); z.className = 'zone' + (p > 15 ? ' x' : p >= 10 ? ' w' : '');
-    z.textContent = p > 15 ? T('超过 15 kPa：须搜索组长确认并留记录，安全官可叫停', 'Above 15 kPa: search team leader must confirm (logged); safety officer can stop it') : p >= 10 ? T('10–15 kPa：界面黄色警示', '10–15 kPa: yellow warning on screen') : T('常规区间：不超过屈服压力 +1 kPa', 'Normal: no more than yield pressure + 1 kPa');
+    const z = $('#lfZone'); z.className = 'zone' + (p > 15 ? ' x' : p > 10 ? ' w' : '');
+    z.textContent = p === 25 ? T('25 kPa：压力硬上限，须安全官批准', '25 kPa: hard limit; safety officer approval required') : p > 15 ? T('超过 15 kPa：须安全官批准', 'Above 15 kPa: safety officer approval required') : p > 10 ? T('超过常规工作压力，尚未超过 15 kPa', 'Above normal pressure, at or below 15 kPa') : T('常规工作压力：5–10 kPa', 'Normal operating pressure: 5–10 kPa');
     const Wp = svg.clientWidth, Hp = svg.clientHeight; if (!Wp) return;
     const s = Math.min((Wp - 40) / 14, (Hp - 70) / 9), cx = Wp / 2, cy = Hp / 2 + 6, tw = (w + h) * s, th = h * s;
     let arrows = ''; const n = Math.max(2, Math.round(F / 160));
@@ -247,7 +247,11 @@ ${arrows}
   const svg = $('#pgSvg'), hold = $('#pgHold'), alertBox = $('#pgAlert'), msg = $('#pgMsg');
   const K = 4, PY = 5, PSET = 6, END = 135, ROCK = { x0: 84, x1: 100, top: 0.5 };
   let S, raf = 0, last = 0, geo = null;
-  function reset() { S = { mode: S ? S.mode : 'vine', pts: [[0, 0]], head: 0, P: 0, holding: false, blocked: false, paused: false, bt: 0, push: 0, conf: false, steer: null, retract: 0, done: false, note: '' }; alertBox.hidden = true; msg.innerHTML = I.html(msg); }
+  function reset(mode = S ? S.mode : 'vine') {
+    const push = mode === 'push';
+    S = { mode, pts: push ? [[-100, 0], [0, 0]] : [[0, 0]], P: 0, holding: false, blocked: false, paused: false, bt: 0, push: 0, conf: false, steer: null, retract: 0, done: false, note: push ? T('对照：从后面推管子', 'Comparison: push from behind') : '' };
+    hold.classList.remove('on'); alertBox.hidden = true; msg.innerHTML = I.html(msg);
+  }
   reset();
   const len = () => { let l = 0; for (let i = 1; i < S.pts.length; i++) l += Math.hypot(S.pts[i][0] - S.pts[i - 1][0], S.pts[i][1] - S.pts[i - 1][1]); return l; };
   function hitRock(x, y) { return x + 4 > ROCK.x0 && x - 1 < ROCK.x1 && y + 4 > ROCK.top; }
@@ -269,8 +273,8 @@ ${arrows}
   function draw(t) {
     if (!geo) return; const { s, ox, oy } = geo; const P2 = p => (ox + p[0] * s).toFixed(1) + ' ' + (oy + p[1] * s).toFixed(1);
     const sh = S.mode === 'push' ? S.push : 0;
-    const pts = S.pts.map(p => [p[0] + sh, p[1]]);
-    const d = 'M' + P2([sh - 20, 0]) + 'L' + pts.map(P2).join('L');
+    const pts = sh ? S.pts.map(p => [p[0] + sh, p[1]]) : S.pts;
+    const d = 'M' + P2([pts[0][0] - 20, 0]) + 'L' + pts.map(P2).join('L');
     const l = len();
     let h = `<path d="${d}" fill="none" stroke="#ff6b1f" stroke-width="${8 * s}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#2a1f19" stroke-width="${6.4 * s}" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (S.mode === 'vine') h += `<path d="${d}" fill="none" stroke="#ffb27f" stroke-width="${1.6 * s}" stroke-dasharray="${3 * s} ${2.4 * s}" stroke-dashoffset="${(-2 * l * s).toFixed(1)}" opacity=".9"/>`;
@@ -283,10 +287,10 @@ ${arrows}
     const dyn = $('#pgDyn'); if (dyn) dyn.innerHTML = h;
     const tag = $('#pgTag'); if (tag) tag.textContent = S.note;
     $('#pgP').textContent = S.mode === 'push' ? '—' : S.P.toFixed(1);
-    $('#pgL').textContent = Math.round(S.mode === 'push' ? S.push + 0 : l);
+    $('#pgL').textContent = Math.round(S.mode === 'push' ? S.push : l);
     $('#pgF').textContent = S.mode === 'push' ? '—' : Math.round(S.P * 5.03);
     $('#pgD').textContent = Math.round(S.mode === 'push' ? S.push : 0);
-    $('#pgNeedle').style.left = clamp(S.P / 30 * 100, 0, 100) + '%';
+    $('#pgNeedle').style.left = clamp(S.P / 25 * 100, 0, 100) + '%';
   }
   function step(now) {
     raf = 0; const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; const sim = dt * K;
@@ -297,18 +301,27 @@ ${arrows}
         S.P += clamp(tgt - S.P, -8 * dt, S.blocked ? sim : 8 * dt);
         if (S.blocked) { S.bt += sim; if (!S.conf && S.P >= 15 - 1e-6) { S.paused = true; alertBox.hidden = false; S.note = T('15 kPa 确认线', '15 kPa confirmation line'); } if (S.bt >= 10) { S.blocked = false; S.bt = 0; S.conf = false; S.retract = 5; S.P = PSET; S.note = T('10 s 无进展：尝试回收 5 cm', 'No progress in 10 s: try retracting 5 cm'); } }
         else if (S.P >= PY) {
-          const tp = S.pts[S.pts.length - 1]; let hd = S.head;
-          if (S.steer !== null) { const want = Math.atan2(S.steer - tp[1], 14); hd += clamp(want - hd, -.08, .08); if (Math.abs(tp[1] - S.steer) < .3 && tp[0] > ROCK.x1 + 6) { S.steer = 0.0001; } if (S.steer === 0.0001 && Math.abs(tp[1]) < .3) { S.steer = null; hd = 0; } }
+          const tp = S.pts[S.pts.length - 1]; let hd = 0;
+          if (S.steer !== null) {
+            // 回收后先斜向生长，到达障碍前留出管身半径。
+            if (tp[0] > ROCK.x1 + 6) S.steer = 0;
+            const run = S.steer === 0 ? 14 : Math.max(1, ROCK.x0 - 4 - tp[0]);
+            hd = Math.atan2(S.steer - tp[1], run);
+          }
           const v = 3 * sim, nx = tp[0] + Math.cos(hd) * v, ny = tp[1] + Math.sin(hd) * v;
-          if (hitRock(nx, ny)) { S.blocked = true; S.bt = 0; S.note = T('遇阻：张力归零，停卷；每秒升压 1 kPa 试探', 'Blocked: tension drops to zero, reel stops; probing at +1 kPa/s'); }
-          else { S.head = hd; S.pts.push([nx, ny]); if (S.steer === null && S.note && !S.blocked && tp[0] > ROCK.x1) S.note = ''; if (nx >= END) { S.done = true; S.note = T('到达本段末端：外壁标记没有随生长移动', 'End of segment: wall markers did not move with growth'); } }
+          if (hitRock(nx, ny)) { S.blocked = true; S.bt = 0; S.note = T('模拟遇阻：停卷，每秒升压 1 kPa', 'Simulated blockage: reel stops, pressure rises 1 kPa/s'); }
+          else {
+            S.pts.push([nx, ny]);
+            S.note = S.steer === -5 ? T('转向后，尖端绕过碎石', 'The tip steers around the rock') : '';
+            if (nx >= END) { S.done = true; S.note = T('到达本段末端：外壁标记没有随生长移动', 'End of segment: wall markers did not move with growth'); }
+          }
         }
       } else if (!S.holding && S.P > 0 && S.P < PY && !S.done) { S.P = Math.max(0, S.P - dt * 2); }
     } else {
-      if (S.holding && !S.blocked) { S.P = PSET; S.push += 3 * sim * Math.max(.25, 1 - S.push / 160); const tip = (S.pts[S.pts.length - 1][0]) + S.push; if (tip + 4 >= ROCK.x0) { S.blocked = true; S.note = T('卡住：推得越用力，压得越紧', 'Stuck: the harder you push, the tighter it jams'); } else S.note = T('整根本体在碎石上滑动，摩擦随长度累加', 'The whole body slides on rubble; friction adds up with length'); }
+      if (S.holding && !S.blocked) { S.push = Math.min(ROCK.x0 - 4, S.push + 3 * sim * Math.max(.25, 1 - S.push / 160)); S.blocked = S.push + 4 >= ROCK.x0; S.note = S.blocked ? T('示意：直推的管子在碎石前停下', 'Example: pushed tube stops at the rock') : T('从后面推，整根管子随之滑动', 'Pushing from behind moves the entire tube'); }
     }
     draw(now);
-    if (S.holding || S.retract > 0 || (S.mode === 'vine' && S.P > 0 && S.P < PY)) raf = requestAnimationFrame(step);
+    if ((S.holding && !S.paused && !S.done && !(S.mode === 'push' && S.blocked)) || S.retract > 0 || (S.mode === 'vine' && S.P > 0 && S.P < PY)) raf = requestAnimationFrame(step);
   }
   const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
   const down = e => { if (e.button !== undefined && e.button !== 0) return; S.holding = true; hold.classList.add('on'); kick(); };
@@ -319,11 +332,11 @@ ${arrows}
   hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); up(); } });
   hold.addEventListener('contextmenu', e => e.preventDefault());
   $('#pgRetry').addEventListener('click', () => { alertBox.hidden = true; S.paused = false; S.blocked = false; S.bt = 0; S.retract = 5; S.P = PSET; S.note = T('回收 5 cm', 'Retracting 5 cm'); kick(); });
-  $('#pgOk').addEventListener('click', () => { alertBox.hidden = true; S.paused = false; S.conf = true; S.note = T('已记录：搜索组长确认加压。碎石是实心的，加压也过不去', 'Logged: search team leader approved. The rubble is solid; more pressure won\'t get through'); kick(); });
+  $('#pgOk').addEventListener('click', () => { alertBox.hidden = true; S.paused = false; S.conf = true; S.note = T('模拟安全官批准，按住继续加压', 'Simulated safety officer approval. Hold to continue.'); kick(); });
   $('#pgReset').addEventListener('click', () => { reset(); draw(performance.now()); });
-  $('#pgMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of document.querySelectorAll('#pgMode button')) x.setAttribute('aria-pressed', x === b); S = null; reset(); S.mode = b.dataset.m; if (S.mode === 'push') { S.pts = [[0, 0], [30, 0]]; S.note = T('对照：把同一根管子从后面往里推', 'Control: push the same tube in from behind'); } draw(performance.now()); });
+  $('#pgMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of document.querySelectorAll('#pgMode button')) x.setAttribute('aria-pressed', x === b); reset(b.dataset.m); draw(performance.now()); });
   const ro = new ResizeObserver(() => { setup(); draw(performance.now()); }); ro.observe(svg);
-  I.on(() => { S.note = ''; if (!S.paused) msg.innerHTML = I.html(msg); setup(); draw(performance.now()); });
+  I.on(() => { S.note = ''; msg.innerHTML = I.html(msg); setup(); draw(performance.now()); });
 }
 
 /* ---------- 六步滚动 ---------- */
@@ -348,7 +361,8 @@ ${arrows}
   const MC = { A: '#d9520f', B: '#0f7f73', C: '#4a5fc1', D: '#b9770e', E: '#9a4a8a' };
   const groups = () => { const g = {}; for (const r of D('roles')) (g[r.m] = g[r.m] || []).push(r); return Object.entries(g); };
   let cur = 'A';
-  const renderMems = () => { mems.innerHTML = groups().map(([m, rs]) => `<li><button type="button" data-m="${m}" aria-pressed="false" style="--c:${MC[m]}"><i class="av">${m}</i><small>${T('成员', 'Member')} ${m}</small><b>${esc(rs.map(r => r.r).join(' · '))}</b><em>${T('姓名待公布', 'Name to be announced')}</em></button></li>`).join(''); };
+  const names = { A: 'Eric Wang', B: 'Xiaoyi Guo', C: 'Xiaoyao Li', D: 'Xuanyi Liu', E: 'Chengyou Jiang' };
+  const renderMems = () => { mems.innerHTML = groups().map(([m, rs]) => `<li><button type="button" data-m="${m}" aria-pressed="false" style="--c:${MC[m]}"><i class="av">${m}</i><small>${T('成员', 'Member')} ${m}</small><b>${esc(rs.map(r => r.r).join(' · '))}</b><em>${names[m]}</em></button></li>`).join(''); };
   renderMems();
   function draw() {
     const r = rng(5); let deb = '';
@@ -377,7 +391,7 @@ ${hs}</svg>`;
   }
   function pick(m) {
     cur = m; const rs = D('roles').filter(r => r.m === m);
-    card.innerHTML = `<span class="st">${T('成员', 'Member')} ${m}</span><p class="r">${esc(rs.map(r => r.r).join(' · '))}</p><ul class="wp">${rs.map(r => `<li>${rs.length > 1 ? `<b>${esc(r.r)}</b>` : ''}<span>${esc(r.d)}</span></li>`).join('')}</ul><div class="who"><i style="background:${MC[m]}">${m}</i><span>${T('姓名与照片待公布', 'Name and photo to be announced')}</span></div>`;
+    card.innerHTML = `<span class="st">${T('成员', 'Member')} ${m}</span><p class="r">${esc(rs.map(r => r.r).join(' · '))}</p><ul class="wp">${rs.map(r => `<li>${rs.length > 1 ? `<b>${esc(r.r)}</b>` : ''}<span>${esc(r.d)}</span></li>`).join('')}</ul><div class="who"><i style="background:${MC[m]}">${m}</i><span>${names[m]}</span></div>`;
     for (const b of mems.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.m === m);
     draw();
   }
@@ -395,44 +409,21 @@ ${hs}</svg>`;
   const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" class="${o.c || 'ink'}${o.num ? ' num' : ''}" font-size="${o.s || 14}"${o.w ? ` font-weight="${o.w}"` : ''}${o.a ? ` text-anchor="${o.a}"` : ''}${o.f ? ` style="fill:${o.f}"` : ''}>${s}</text>`;
   const ORG = '#ff6b1f', CY = '#5ed6c8', WARN = '#f5c33b', RED = '#e5484d';
 
-  // A. 时间点阵（痛点）：80/100 与 18/34
-  function dots() {
-    let a = '', n = 0;
-    for (let i = 0; i < 100; i++) { const x = 10 + (i % 10) * 20, y = 46 + Math.floor(i / 10) * 20, on = i < 80; a += `<rect class="${on ? 'fd' : ''}" ${on ? `style="transition-delay:${i * 9}ms"` : ''} x="${x}" y="${y}" width="16" height="16" rx="2" fill="${on ? ORG : 'none'}" ${on ? '' : 'stroke="#8d8a82" stroke-width="1.2"'}/>`; }
-    const A = mk(480, 270, tx(10, 24, T('1980 年意大利南部地震', '1980 southern Italy earthquake'), { s: 15, w: 700 }) + a +
-      tx(246, 118, '80%', { s: 76, num: 1, f: ORG }) + tx(248, 146, T('的被困者在 2 天内获救', 'rescued within 2 days'), { s: 14 }) +
-      `<rect x="248" y="178" width="12" height="12" rx="2" fill="${ORG}"/>` + tx(268, 189, T('2 天内获救（每格 1%）', 'Within 2 days (1% each)'), { s: 14, c: 'mu' }) +
-      `<rect x="248" y="200" width="12" height="12" rx="2" fill="none" stroke="#8d8a82" stroke-width="1.2"/>` + tx(268, 211, T('其余', 'The rest'), { s: 14, c: 'mu' }),
-      T('1980 年意大利南部地震：80% 的被困者在 2 天内被救出', '1980 southern Italy earthquake: 80% of trapped people were rescued within 2 days'));
-    let b = '';
-    for (let i = 0; i < 34; i++) { const x = 22 + (i % 17) * 26, y = 62 + Math.floor(i / 17) * 30, on = i < 18; b += `<circle class="${on ? 'fd' : ''}" ${on ? `style="transition-delay:${i * 30}ms"` : ''} cx="${x}" cy="${y}" r="9" fill="${on ? CY : 'none'}" ${on ? '' : 'stroke="#8d8a82" stroke-width="1.2"'}/>`; }
-    const B = mk(480, 270, tx(10, 24, T('34 次地震的文献分析', 'Literature review of 34 earthquakes'), { s: 15, w: 700 }) + b +
-      `<circle cx="16" cy="124" r="6" fill="${CY}"/>` + tx(30, 129, T('第 2 天之后仍有人获救（18 次）', 'Rescues still made after day 2 (18)'), { s: 14, c: 'mu' }) +
-      `<circle cx="16" cy="146" r="6" fill="none" stroke="#8d8a82" stroke-width="1.2"/>` + tx(30, 151, T('其余 16 次', 'The other 16'), { s: 14, c: 'mu' }) +
-      tx(10, 226, '18', { s: 76, num: 1, f: CY }) + tx(92, 226, T('/ 34 次地震', '/ 34 earthquakes'), { s: 22, w: 500 }) +
-      tx(10, 256, T('最长的可靠存活记录：14 天', 'Longest reliable survival record: 14 days'), { s: 14, c: 'mu' }),
-      T('34 次地震中有 18 次在第 2 天之后仍有人获救，最长存活记录 14 天', 'In 18 of 34 earthquakes, people were still rescued after day 2; the longest survival record is 14 days'));
-    $('#chDots').innerHTML = `<div class="cpair">${A}${B}</div>`;
-  }
-
-  // B. 压力阶梯（安全）
+  // 压力阶梯（安全）
   function press() {
-    const X = k => 50 + k * 900 / 32, y0 = 132, h = 40;
+    const X = k => 50 + k * 900 / 25, y0 = 112, h = 40;
     const zone = (k0, k1, col, name, tc = '#140800') => `<rect class="rv" x="${X(k0)}" y="${y0}" width="${X(k1) - X(k0)}" height="${h}" fill="${col}"/>` + tx((X(k0) + X(k1)) / 2, y0 + 25, name, { s: 14, w: 700, a: 'middle', f: tc });
     const flag = (k, y, s, anchor = 'start', col = '') => `<path d="M${X(k)} ${y0} V${y - 6}" class="tk" ${col ? `stroke="${col}"` : ''} stroke-width="1.5"/>` + tx(X(k) + (anchor === 'end' ? -6 : 6), y, s, { s: 13.5, a: anchor });
-    let ax = ''; for (let k = 0; k <= 30; k += 5) ax += `<path d="M${X(k)} ${y0 + h} v6" class="tk"/>` + tx(X(k), y0 + h + 24, k, { s: 13, c: 'mu', a: 'middle', num: 1 });
-    const en = (k, e) => `<path d="M${X(k)} ${y0 + h + 34} v14" class="tk"/>` + tx(X(k), y0 + h + 66, e, { s: 14, a: 'middle', w: 700 });
-    const body = `<rect x="${X(0)}" y="${y0}" width="${X(32) - X(0)}" height="${h}" fill="none" class="gl"/>` +
-      zone(5, 10, CY, T('工作区*', 'Working*')) + zone(10, 15, WARN, T('黄色警示', 'Warning')) + zone(15, 25, ORG, T('须确认并记录', 'Sign-off needed')) +
-      zone(25, 30, '#7c2a2c', T('软件封顶', 'Software cap'), '#f3d6d4') +
-      flag(15, 62, T('超过 15 kPa 须搜索组长确认并留记录', '>15 kPa: search lead must confirm and log')) +
-      flag(25, 98, T('软件硬上限 25 kPa', 'Software hard limit 25 kPa'), 'end', RED) + flag(30, 98, T('机械泄压阀 30 kPa', 'Relief valve 30 kPa'), 'end', RED) +
-      ax + tx(X(32) + 2, y0 + h + 24, 'kPa', { s: 13, c: 'mu', a: 'end' }) +
-      en(10, T('储能约 0.37 kJ', '≈0.37 kJ stored')) + en(25, T('储能约 0.97 kJ', '≈0.97 kJ stored'));
-    $('#chPress').innerHTML = mk(1000, 262, body, T('压力阶梯：工作区 5–10 kPa，10–15 黄色警示，超过 15 须搜索组长确认，软件硬上限 25，机械泄压 30 kPa', 'Pressure ladder: working 5–10 kPa, 10–15 warning, above 15 needs the search lead’s sign-off, software hard limit 25, mechanical relief 30 kPa'), 720);
+    let ax = ''; for (let k = 0; k <= 25; k += 5) ax += `<path d="M${X(k)} ${y0 + h} v6" class="tk"/>` + tx(X(k), y0 + h + 24, k, { s: 13, c: 'mu', a: 'middle', num: 1 });
+    const body = `<rect x="${X(0)}" y="${y0}" width="${X(25) - X(0)}" height="${h}" fill="none" class="gl"/>` +
+      zone(5, 10, CY, T('常规工作区', 'Normal operation')) + zone(10, 15, WARN, T('高于常规压力', 'Above normal')) + zone(15, 25, ORG, T('须安全官批准', 'Safety officer approval required')) +
+      flag(15, 42, T('超过 15 kPa 须安全官批准', 'Above 15 kPa: safety officer approval required'), 'end') +
+      flag(25, 82, T('硬上限 25 kPa', 'Hard limit: 25 kPa'), 'end', RED) +
+      ax + tx(995, y0 + h + 24, 'kPa', { s: 13, c: 'mu', a: 'end' });
+    $('#chPress').innerHTML = mk(1000, 198, body, T('常规工作压力 5–10 kPa，超过 15 kPa 须安全官批准，硬上限 25 kPa', 'Normal operation: 5–10 kPa. Above 15 kPa requires safety officer approval. Hard limit: 25 kPa.'), 720);
   }
 
-  // C. 电量与延迟（产品）
+  // 电量与延迟（产品）
   function power() {
     const X = h => 138 + h * 330 / 6, X2 = h => 138 + h * 330 / 12;
     const row = (y, name, w, hr, col) => tx(8, y + 16, name, { s: 14 }) + `<rect class="rv" x="138" y="${y}" width="${hr * 330 / 6}" height="22" rx="3" fill="${col}"/>` + tx(138 + hr * 330 / 6 + 8, y + 18, `≈${hr} h`, { s: 19, num: 1, f: col });
@@ -440,7 +431,7 @@ ${hs}</svg>`;
     [[0, 5, T('电池 1', 'Pack 1'), CY], [5, 10, T('电池 2', 'Pack 2'), '#3fb3a6'], [10, 12, T('电池 3', 'Pack 3'), '#2a8b81']].forEach(([a, b, nm, col]) => { seg += `<rect class="rv" x="${X2(a) + 1}" y="158" width="${X2(b) - X2(a) - 2}" height="30" rx="3" fill="${col}"/>` + tx((X2(a) + X2(b)) / 2, 178, nm, { s: 13, a: 'middle', w: 700, f: '#06201d' }); });
     const sw = h => `<path d="M${X2(h)} 150 v46" class="tk" stroke-dasharray="3 3"/>`;
     const inner = row(34, T('搜索 约 65 W', 'Search · ~65 W'), 0, 1.4, ORG) + row(78, T('监护 约 15 W', 'Monitor · ~15 W'), 0, 5, CY) +
-      tx(8, 138, T('留置 ≥12 h 需要几块电池（推算）', 'Packs needed for a ≥12 h hold (derived)'), { s: 13, c: 'mu' }) + seg + sw(5) + sw(10) +
+      tx(8, 121, T('监护 12 小时的换电示例（每块按 5 小时估算）', '12 h monitoring example, assuming 5 h per pack'), { s: 13, c: 'mu' }) + seg + sw(5) + sw(10) +
       tx(X2(5), 144, T('热插拔换电', 'hot-swap'), { s: 12, c: 'mu', a: 'middle' }) + tx(X2(10), 144, T('热插拔换电', 'hot-swap'), { s: 12, c: 'mu', a: 'middle' }) +
       `<path d="M${X2(12)} 150 v52" stroke="${ORG}" stroke-width="2" stroke-dasharray="4 3"/>` + tx(X2(12) + 12, 222, '≥12 h*', { s: 15, num: 1, a: 'end', f: ORG });
     let ticks = ''; for (const h of [0, 5, 10]) ticks += tx(X2(h), 222, h, { s: 12, c: 'mu', a: 'middle', num: 1 });
@@ -451,8 +442,8 @@ ${hs}</svg>`;
     const row = (y, name, ms, col, val) => tx(8, y + 16, name, { s: 14 }) + `<rect class="rv" x="130" y="${y}" width="${ms * 290 / 350}" height="22" rx="3" fill="${col}"/>` + tx(X(ms) + 8, y + 18, val, { s: 19, num: 1, f: col });
     let g = ''; for (const m of [0, 100, 200, 300]) g += `<path d="M${X(m)} 28 V170" class="gl"/>` + tx(X(m), 190, m, { s: 12, c: 'mu', a: 'middle', num: 1 });
     $('#chLat').innerHTML = mk(480, 216, g + row(40, T('视频', 'Video'), 250, ORG, '≤250 ms') + row(84, T('语音', 'Voice'), 300, CY, '≤300 ms') + row(128, T('通讯看门狗', 'Link watchdog'), 300, WARN, '300 ms') +
-      tx(8, 212, 'ms', { s: 12, c: 'mu' }) + tx(472, 212, T('看门狗：超时即进入安全态', 'Watchdog: timeout puts it in the safe state'), { s: 12, c: 'mu', a: 'end' }),
-      T('延迟目标：视频不超过 250 毫秒，语音不超过 300 毫秒，通讯超过 300 毫秒进入安全态', 'Latency targets: video ≤250 ms, voice ≤300 ms; a link gap over 300 ms triggers the safe state'));
+      tx(8, 212, 'ms', { s: 12, c: 'mu' }) + tx(472, 212, T('控制信号中断 300 ms：停止送管并保压', 'After 300 ms without a control signal: stop feed and hold pressure'), { s: 12, c: 'mu', a: 'end' }),
+      T('延迟目标：视频 ≤250 ms，语音 ≤300 ms；失联 300 ms 后停止送管并保压', 'Latency targets: video ≤250 ms, voice ≤300 ms. After 300 ms without a control signal, stop feed and hold pressure.'));
   }
 
   const draw = () => { press(); power(); latency(); };

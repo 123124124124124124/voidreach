@@ -51,18 +51,18 @@ window.LM_EN = {
   "th.2": "Thermal · 160×120 px · illustrative render",
   "top.1": "VoidReach · vine robot for rubble search and rescue",
   "top.2": "Eyes and ears<br>that grow into rubble",
-  "top.3": "It grows from the tip into the rubble, bringing eyes, ears and a voice to the person trapped inside.",
+  "top.3": "Air pressure turns the tube inside out at the tip, carrying a camera around obstacles.",
   "top.4": "<b>Ø8<small>cm</small></b><span>Vine body diameter; tip cap Ø92 mm, so the entry must be ≥10 cm<sup>*</sup></span>",
   "top.5": "<b>10<small>m</small></b><span>Design length, with an actively steerable distal end<sup>*</sup></span>",
   "top.6": "<b>≤20<small>N</small></b><span>Tip force limit when approaching a casualty<sup>*</sup></span>",
   "top.7": "<b>≥12<small>h</small></b><span>Stay-in-place viewing and talk-back after a find, with hot-swap batteries<sup>*</sup></span>",
-  "top.8": "<i></i>The 4 m prototype grows around obstacles and streams live video. The 10 m system design is complete and awaits testing.",
+  "top.8": "<i></i>In the lab, the 4 m prototype grew past obstacles and streamed live video. The 10 m field model is still in development and has not been validated.",
   "top.9": "See how it grows in",
   "top.10": "View the deployment plan",
   "top.11": "<span class=\"hint-d\">Scroll to advance the simulation. Press T to switch to thermal view.</span><span class=\"hint-m\">Swipe down to advance the simulation. Tap Thermal to switch views.</span>",
-  "top.12": "The first version of VoidReach provides video, thermal imaging and two-way voice. A drinking line is planned for version 2 after medical review. <sup>*</sup> Design targets pending testing.",
-  "top.14": "The static fallback is an AI-generated concept illustration.",
-  "top.15": "The opening image is an AI-generated concept illustration. Scroll to enter the live 3D simulation.",
+  "top.12": "The field model is designed to add thermal imaging and two-way audio. We plan to test a drinking line in version 2 after medical review. <sup>*</sup> Unverified design targets.",
+  "top.14": "Cutaway: fabric feeds through the tube and unfolds at the tip. The outer wall stays nearly still.",
+  "top.15": "Cutaway: fabric feeds through the tube and unfolds at the tip. The outer wall stays nearly still. Scroll for the 3D simulation.",
   "pain.1": "The person is a few meters away.<br>A floor slab is in between.",
   "pain.2": "In earthquakes, reinforced-concrete buildings often fail in a \"pancake collapse\": floor slabs stack on top of one another, and the gaps leading to survivable spaces are often very narrow. A survivor may be in a void just a few meters from the entry, reachable only around a bend.",
   "pain.5": "Deaths in Türkiye alone in the 2023 earthquakes; the two main shocks were Mw 7.8 and Mw 7.5. This is the scale of the problem, not our achievement.",
@@ -80,15 +80,15 @@ window.LM_EN = {
   "pain.25": "Dogs and listening devices can signal \"<b>someone may be there</b>\"; cameras can see what they reach <b>in a straight line</b>. Around a bend, you still need eyes that can follow the void.",
   "pain.26": "That is the gap VoidReach aims to fill. Whether it can confirm where a person is, and their condition, faster than current tools is for a controlled blind trial to answer.",
   "gap.1": "From “someone may be there” to getting them out, four things are missing",
-  "gap.2": "Building collapse causes more than 75% of earthquake deaths (Coburn et al., 1992). Yet many people survive the collapse: in Türkiye more than 8,000 were pulled from the rubble in the first 8 days (AFAD), and survivors were still found 13 days after; the June 2026 Venezuela earthquake then killed more than 5,000. These are the four things rescue teams lack.",
+  "gap.2": "Coburn et al. (1992) attribute over 75% of earthquake deaths to building collapse. After the 2023 earthquakes in Türkiye, crews pulled more than 8,000 people alive from rubble in eight days (AFAD). Survivors were still found 13 days after the earthquakes.",
   "gap.3": "They know someone is there, not where",
   "gap.4": "Dogs and listening devices can only point to a possibility; they show neither position nor condition. Acoustic search also needs total silence on site and a trapped person who can call out or knock.",
   "gap.5": "The last 10 metres are out of reach",
-  "gap.6": "Search cameras sit on poles of roughly 2–4 m and mostly go in straight lines, while pancake-collapse voids are deep and winding.",
-  "gap.7": "Robots are not yet field-ready",
-  "gap.8": "Carnegie Mellon's snake robots reached voids cameras could not in Mexico City (2017) and Venezuela (2026), but they advance by friction against the rubble, equipment failures occurred in the field, and no survivors were reported found.",
+  "gap.6": "A rigid camera pole can extend about 2–6 m in a straight line. If the gap turns after 1 m, a longer pole may not help.",
+  "gap.7": "Crawling robots need traction",
+  "gap.8": "After the 2017 Mexico City earthquake, Carnegie Mellon’s snake robots entered gaps search cameras could not reach. They relied on friction against debris to move and experienced equipment failures in the field.",
   "gap.9": "Once found, survivors still wait a long time",
-  "gap.10": "In Haiti in 2010, freeing one deeply entombed survivor took USAR teams 8–9 hours on average, and up to 32 hours. Meanwhile, crews cannot continuously see, talk to or give water to the victim, and breaching teams have no physical guide.",
+  "gap.10": "In complex rescues reported by a California task force in Haiti in 2010, extrication took 8–9 hours on average and up to 32 hours. Maintaining visual and voice contact throughout can be difficult.",
   "gap.11": "VoidReach is designed for these four points: one person can carry it; it grows from the tip, so the part already grown barely slides against the rubble; and once the person's position and condition are confirmed, it stays in place with video and a voice channel live (water supply is planned for version 2).",
   "product.1": "It gets in, it sees, it stays.",
   "product.2": "Gets in",
@@ -117,9 +117,9 @@ window.LM_EN = {
   "product.25@aria-label": "Exploded view of the tip cap",
   "product.26": "Design render, not a photo; proportions are illustrative.",
   "product.27": "Key specs",
-  "product.28": "<sup>*</sup> Design target. Other values are selected components or design values. All values will be calibrated by measurement.",
-  "use.1": "One search, six steps.",
-  "use.2": "It is mainly for trapped people who do not respond, or whose position and condition cannot be confirmed. Role: technical search at INSARAG ASR4 (Full Search and Rescue) worksites, as an extension of the search camera. Whether to use it in ASR3 (Rapid Search and Rescue) is the search team leader's call, based on the per-void time measured in blind trials.",
+  "product.28": "<sup>*</sup> Design targets. Other entries are proposed components or engineering estimates, not measurements from the 4 m prototype.",
+  "use.1": "Field model: six proposed steps.",
+  "use.2": "This proposed workflow is for training trials, not field instructions. We aim to help crews check a person’s location and condition when a pole camera cannot reach them.",
   "use.3": "Use it when all of these hold",
   "use.4": "A dog or listening device has flagged \"someone may be there\"",
   "use.5": "The search camera can't reach, or has to go around a bend",
@@ -137,7 +137,7 @@ window.LM_EN = {
   "use.17": "Prerequisites",
   "use.18": "Step 2",
   "use.19": "Deploy",
-  "use.20": "One person carries it in. Only one searcher stays at the opening; the operator and searcher operate away from the opening over a <b class=\"n\">30 m</b><sup>*</sup> network cable, with the safety officer present throughout.",
+  "use.20": "One rescuer should be able to carry and set up the kit. The pump, reels and controller stay at the entrance. The operator uses a wired remote link. A safety officer oversees the work.",
   "use.21": "Unboxing to entry ≤10 min<sup>*</sup>",
   "use.22": "Step 3",
   "use.23": "Grow",
@@ -145,11 +145,11 @@ window.LM_EN = {
   "use.25": "Cruise 2–3 cm/s<sup>*</sup>",
   "use.26": "Step 4",
   "use.27": "Find",
-  "use.28": "Visible and thermal images are overlaid, and the interface shows a gravity horizon and the path grown so far. People decide by watching the screen and listening. Thermal is only a cue, because a body stays warm for hours after death.",
+  "use.28": "The operator would review video, thermal imagery and sound. A heat source is not necessarily a person, and temperature alone cannot establish signs of life.",
   "use.29": "Video latency ≤250 ms<sup>*</sup>",
   "use.30": "Step 5",
   "use.31": "Talk",
-  "use.32": "Push to talk: reassure the trapped person and ask about injuries. What we say to trapped people is reviewed by a medical advisor.",
+  "use.32": "Two-way audio would let crews reassure people and ask about injuries. The sample below is illustrative; messages require medical review.",
   "use.33": "Hear a sample line from the tip",
   "use.34": "Voice latency ≤300 ms<sup>*</sup>",
   "use.35": "Step 6",
@@ -177,21 +177,21 @@ window.LM_EN = {
   "science.6": "Tip growth",
   "science.7": "Pushed from behind (control)",
   "science.8@aria-label": "Animated longitudinal section of tip-eversion growth",
-  "science.9": "<b>Pressure has reached 15 kPa</b>: going higher requires the search team leader to confirm in the interface, with a record kept, and prior agreement from the structural specialist; the safety officer can call a stop at any time.",
+  "science.9": "<b>Pressure has reached 15 kPa.</b> The design requires safety officer approval to go higher. The hard limit is 25 kPa.",
   "science.10": "Retract 5 cm, change direction",
-  "science.11": "Search team leader confirms: raise pressure",
+  "science.11": "Simulate safety officer approval",
   "science.12": "Hold to grow<small>or press Space</small>",
   "science.13": "5 eversion",
   "science.14": "15 confirm",
-  "science.15": "30 kPa relief",
+  "science.15": "25 kPa max",
   "science.16": "Pressure",
   "science.17": "Length",
-  "science.18": "Theoretical drive force P·A",
+  "science.18": "Drive force P·A (not contact force)",
   "science.19": "Outer-wall marker displacement",
   "science.20": "Restart",
   "science.21": "Illustrative animation at 4× speed, ignoring friction from steering. Illustrative eversion pressure is 5 kPa; set pressure = eversion pressure + 1 kPa. On a blockage it stops reeling and raises pressure 1 kPa per second to probe; after 10 s without progress it tries retracting 5 cm and changing direction.",
   "science.22": "The outer wall barely slides",
-  "science.23": "Inside the body, the tail material moves forward at <b>2× the growth speed</b>. Going straight, the outer wall rests still against the rubble; when steering, the body, tip cap and external cables still rub. Resistance comes mainly from the tail material and cables, rising linearly with length and roughly exponentially with cumulative bend angle; bench experiments will measure it.",
+  "science.23": "In ideal straight growth, the inner tail moves at <b>twice the tip speed</b> and folds out at the tip. The deployed wall stays nearly still against the rubble. The tail, cable and tip still encounter friction. We will measure resistance through bends.",
   "science.24": "It doesn't force its way",
   "science.25": "Working pressure is only <b class=\"n\">5–10 kPa</b><sup>*</sup>, about <b class=\"n\">1/20–1/50</b> of car tire pressure (cars typically run around 200–250 kPa; check the door label). The body can be squashed flat to fit irregular gaps.",
   "science.26": "It turns",
@@ -199,14 +199,14 @@ window.LM_EN = {
   "science.28": "What peers have done",
   "science.61": "<b>Active Scope Camera</b> (Tohoku University, Japan): a slender hose driven by ciliary vibration. In the 2007 investigation of a parking garage collapse in Jacksonville, USA, it went <b class=\"n\">7 m</b> into the rubble through a <b class=\"n\">3 cm</b> gap; in 2016 it was used to survey collapsed houses after the Kumamoto earthquake. It can pass much narrower gaps than VoidReach.",
   "science.62": "<b>RoBoa</b> (ETH Zurich): a steerable vine robot, field-tested under the supervision of the Swiss rescue troops (der Maur et al., RoboSoft 2021).",
-  "science.63": "<b>CMU snake robot</b>: according to Carnegie Mellon University news releases, it joined searches after the 2017 Mexico City earthquake and the 2026 Venezuela earthquake; no survivors were reported found.",
+  "science.63": "<b>Carnegie Mellon snake robot</b>: deployed after the 2017 Mexico City earthquake. Instead of unfolding at the tip, it uses articulated joints to move its body through debris.",
   "science.64": "The reality: rubble search robots still have few recorded cases of finding survivors. So we don't promise results up front. We run controlled blind trials first.",
-  "safety.1": "Safety, written into every failure.",
+  "safety.1": "Planned responses to failures, pending tests.",
   "safety.2": "If",
   "safety.3": "Body pressure",
   "safety.4": "Reel and steering",
   "safety.5": "Then",
-  "safety.6": "Comms loss &gt;<b class=\"n\">300 ms</b>",
+  "safety.6": "Signal lost for <b class=\"n\">300 ms</b>",
   "safety.7": "Hold pressure immediately; close isolation valve",
   "safety.8": "Brake on, hold",
   "safety.9": "Not restored in <b class=\"n\">5 min</b>: drop to maintenance pressure",
@@ -225,7 +225,7 @@ window.LM_EN = {
   "safety.22": "Hold pressure by default, not deflate. Deflating means the body collapses onto the trapped person or into the rubble, and the channel is lost.",
   "safety.23": "Pinned in a gap, it pushes on the slab",
   "safety.24": "In a gap of height h, the body is squeezed into a stadium shape, pressing on the slab over a width of about π(D − h)/2. Lateral force on the slab per meter of body ≈ pressure × contact width. This is an upper-bound estimate: total force adds up along the loaded length and concentrates in wedge-shaped gaps. The real danger is loosening a key supporting block.",
-  "safety.25": "This force can shift rubble, so pressure is managed in tiers: normally no more than <b>eversion pressure +1 kPa</b>; a yellow warning in the interface at <b class=\"n\">10–15 kPa</b>; above <b class=\"n\">15 kPa</b>, the search team leader must confirm in the interface with a record kept, with prior agreement from the structural specialist, and the safety officer can call a stop at any time.",
+  "safety.25": "Sideways force can shift debris. The controller is designed to detect yield pressure as fabric starts feeding and initially run <b>1 kPa</b> above it. Normal operation is planned at 5–10 kPa. Going above <b class=\"n\">15 kPa</b> requires safety officer approval. The hard limit is <b class=\"n\">25 kPa</b>.",
   "safety.26": "Gap height h <output id=\"lfHo\">5.0 cm</output>",
   "safety.27": "Pressure P <output id=\"lfPo\">10 kPa</output>",
   "safety.28@aria-label": "Cross-section of the squashed body",
@@ -235,16 +235,16 @@ window.LM_EN = {
   "safety.32": "Normal range",
   "safety.33": "Near a casualty: force ≤20 N<sup>*</sup>",
   "safety.34": "Theoretical drive force is about pressure × cross-sectional area: <b class=\"n\">5 kPa → 25 N</b>, <b class=\"n\">10 kPa → 50 N</b>. Actual force is lower, minus eversion losses, tail tension and friction.",
-  "safety.35": "In approach mode, speed drops to <b class=\"n\">1 cm/s</b>, pressure drops to eversion pressure <b>+0.5 kPa</b>, and the reel runs at constant tension, aiming to keep tip force <b class=\"n\">≤20 N</b>. The base station infers tip force from tail tension; after bends the error may be large, so it must be calibrated on a force plate and is not relied on for safety until then; whether ≤20 N is safe for a person is to be reviewed by our medical advisor. A <b class=\"n\">≥10 mm</b> soft bumper spreads the force over a <b class=\"n\">Ø50 mm</b> area; assuming even distribution, contact pressure is about <b class=\"n\">10 kPa</b>, though real peaks are higher. It will not be used near real people until bench validation is done.",
-  "safety.36": "Little stored energy, strict site limits",
-  "safety.37": "A 10 m body stores about <b class=\"n\">0.37 kJ</b> (adiabatic) at 10 kPa and <b class=\"n\">0.97 kJ</b> at 25 kPa (the software hard limit), not counting the base station pressure chamber, so the burst hazard is small. At this pressure level, the main risk is lateral force, not stored energy. A <b class=\"n\">30 kPa</b> mechanical relief valve prevents overpressure; no CO₂ cartridges or high-pressure tanks are used.",
+  "safety.35": "The design calls for approach mode when the system detects a 30–37 °C heat source or a voice. It would slow to <b class=\"n\">1 cm/s</b> and aim to limit tip force to <b class=\"n\">20 N</b>. Pressure alone cannot establish contact force, and bends can distort tail tension estimates. We will check actual contact force on a force plate. The 20 N target is not a medically established safety threshold. No use near people before bench validation.",
+  "safety.36": "Stored energy estimates and limits",
+  "safety.37": "Estimated adiabatic energy in the 10 m tube is <b class=\"n\">0.37 kJ</b> at 10 kPa and <b class=\"n\">0.97 kJ</b> at 25 kPa, excluding the base pressure chamber. These estimates do not establish safety. The design includes a mechanical relief valve to limit excess pressure even without power.",
   "safety.38": "There are no brushed motors at the tip, all base station motors are brushless, and the tubing is grounded against static. But VoidReach is <b>not an explosion-proof product</b>: it must not be used once flammable gas reaches 10% LEL.",
   "found.1": "Once someone is found,<br>the first thing they hear: we're here.",
-  "found.2": "The body stays in place, with video, thermal and talk-back live, giving the rescue team a bearing. The rescue team decides the breaching route, based on the structural assessment.",
+  "found.2": "Crews could leave the field model in place to maintain video and two-way audio and mark the path. The rescue team would decide where to cut based on structural assessment.",
   "evidence.1": "Every number has to be verified.",
   "evidence.2@aria-label": "Current progress",
   "team.1": "5 people, one vine.",
-  "team.2": "We are five members, A to E, and each owns a part of the machine. Pick a member to see the work; the dots mark where it sits on the machine.",
+  "team.2": "Select a team member to see their responsibilities. Dots mark the corresponding parts of the system.",
   "team.3@aria-label": "VoidReach system and team roles",
   "story.1": "Why we're doing this",
   "story.2": "The start",
@@ -252,7 +252,7 @@ window.LM_EN = {
   "story.4": "What teams need",
   "story.5": "We discussed field requirements with Blue Sky Rescue and Minhang District Fire and Rescue in Shanghai as we prepared for training-ground evaluations.",
   "story.6": "Now",
-  "story.7": "Our 4 m prototype grows past obstacles and streams live video. The design for the 10 m system is complete and ready for testing.",
+  "story.7": "The 4 m prototype grew past obstacles and streamed live video in the lab. Next we will build and test the 10 m field model.",
   "mission.1": "So that every trapped person can be seen, heard and found.",
   "mission.2": "Safety first",
   "mission.3": "Better slow than harmful. Tiered pressure approval; a defined state for each of four failure modes; no use near real people until the ≤20 N force limit has passed bench validation.",
@@ -261,7 +261,7 @@ window.LM_EN = {
   "mission.6": "Open, good or bad",
   "mission.7": "Test methods and raw data are published, failures included.",
   "mission.8": "Data with dignity",
-  "mission.9": "Images and audio of trapped and deceased people are encrypted locally by default and handed only to rescue command, never made public. Version 1 monitors no vital signs.",
+  "mission.9": "We plan to encrypt rescue footage and audio locally for rescue command only. We will publish trial data, not personal footage. The system does not monitor vital signs.",
   "mission.10": "Related Sustainable Development Goals",
   "join.1": "The vine on this page is a simulation: grown <b class=\"n\" id=\"arriveL\">9.6 m</b>. Arrived.",
   "join.2": "Partnerships",
@@ -276,38 +276,38 @@ window.LM_EN = {
   "join.11": "See references",
   "foot.1": "References",
   "foot.2": "McFarland C, Dhawan A, Kumari R, Council C, Coad M, Hanson N. Field insights for portable vine robots in urban search and rescue. IEEE SSRR, 2024: 190–197. arXiv:2411.06615; code: github.com/SPROUT-MITLL/sprout",
-  "foot.3": "Carnegie Mellon University reports on the <a href=\"https://www.cmu.edu/news/stories/archives/2017/september/snakebot-mexico.html\" target=\"_blank\" rel=\"noopener\">2017 Mexico City earthquake search</a> and the <a href=\"https://www.cmu.edu/news/stories/archives/2026/july/snake-robots-support-earthquake-search-and-rescue-in-venezuela\" target=\"_blank\" rel=\"noopener\">2026 Venezuela earthquake search</a>.",
+  "foot.3": "Carnegie Mellon University reports on the <a href=\"https://www.cmu.edu/news/stories/archives/2017/september/snakebot-mexico.html\" target=\"_blank\" rel=\"noopener\">2017 Mexico City earthquake search</a>.",
   "foot.4": "INSARAG. After Action Review of the Türkiye and Syria Earthquake Response, 2024. pp. 21, 26–27, 44–45, 50.",
   "foot.5": "Briefing by Türkiye's Minister of Interior Ali Yerlikaya at AFAD headquarters, 2024-02-02; USGS event page us6000jllz.",
   "foot.9": "UN Sustainable Development Goals (Chinese site): Goal 11.",
-  "foot.10": "Unless marked \"measured,\" performance figures on this site are design targets or theoretical estimates. VoidReach is a prototype under development, not an explosion-proof product, and has not been used in a real rescue. Images are illustrative renders, not real footage.",
+  "foot.10": "The 4 m prototype grew past obstacles and streamed live video in the lab. Performance figures for the 10 m model are unverified targets or estimates. VoidReach is not explosion-proof and has not been used in a real rescue. Images are illustrative except for credited field photographs.",
   "foot.11": "© 2026 VoidReach team",
   "g.1": "Standby",
   "_title": "VoidReach · Vine robot for rubble search and rescue",
-  "_desc": "VoidReach: an inflatable tube that grows from its tip into rubble, bringing eyes, ears and a voice to the people trapped inside.",
-  "evidence.3": "<b>4 m</b><span>Prototype</span><small>Built; grows past obstacles, streams video</small>",
-  "evidence.4": "<b>v2.1</b><span>10 m engineering design</span><small>Complete (2026-11)</small>",
+  "_desc": "VoidReach: a 4 m lab prototype that grows at the tip and streams video. A 10 m field model with thermal imaging and two-way audio is planned.",
+  "evidence.3": "<b>4 m</b><span>Lab prototype</span><small>Grew past obstacles and streamed live video</small>",
+  "evidence.4": "<b>10 m</b><span>Field model</span><small>Design specified, not yet validated</small>",
   "evidence.5": "<b>Next</b><span>Measuring key figures</span><small>Bench experiments, one target at a time</small>",
   "evidence.6": "<b>2027</b><span>Controlled blind trials</span><small>Planned with rescue teams, 2027</small>",
   "evidence.7": "Every number marked <sup>*</sup> on this site is a design target, not a measured result. As each one is measured, we replace it with the result and publish the method and raw data.",
   "evidence.30": "2027 controlled blind trials",
-  "evidence.31": "Rescue crews are expected to prepare 36 voids. Twenty-four hold heated mannequins and twelve are empty or contain decoys. Operators who have not seen the layouts search the same test course with VoidReach and with a search camera and listening device. The trial compares detection, false alarms, confirmation time and rubble displacement.",
-  "evidence.32": "The reach target is 90% through two or three bends, with the lower bound of the 95% confidence interval at 80% or higher. Detection and location-error targets are ≥90% and ≤10% of path length, respectively. The team plans to register the protocol and pass criteria in advance and publish the protocol and data.",
+  "evidence.31": "Rescue crews will set up 36 voids: 24 with heated mannequins and 12 empty or with decoys. Two operators unfamiliar with each layout will search it separately, one with VoidReach and one with a search camera and listening device. Crews will balance the order, reset the void between searches and score each run.",
+  "evidence.32": "Targets: find at least 22 of 24 mannequins, average fewer than one false alarm per 10 minutes and keep location error within 10% of path length. We will compare confirmation time and debris movement. Separately, we aim for 90% success in 60 runs on a 6 m course with two or three bends, with a lower 95% confidence bound of at least 80%.",
   "evidence.33": "How to read the numbers on this site",
   "evidence.34": "<b>Numbers with *</b>: design targets, not yet measured.",
   "evidence.35": "<b>Other figures</b> are identified in context as prototype progress, trial plans, published findings or business projections.",
   "evidence.36": "<b>Once measured</b>: we replace the number and publish the method and raw data, good or bad.",
-  "evidence.43": "Mistakes we corrected",
-  "evidence.44": "The engineering plan went through two rounds of red-team review. We list the errors the review caught here, not hide them.",
+  "evidence.43": "Setting pass criteria before testing",
+  "evidence.44": "We will register the blind trial protocol and pass criteria in advance and publish the protocol and data, including failures.",
   "hud.19": "Frontline",
   "top.13": "<b>Rescue team discussions</b>We discussed trial needs with Blue Sky Rescue and Minhang District Fire and Rescue in Shanghai.",
   "voices.1": "The last 10 metres: we start by listening to the front line.",
-  "voices.2": "We have discussed frontline needs with Blue Sky Rescue and Minhang District Fire and Rescue (Shanghai), and both said they are willing to use it in evaluation. A letter of intent has not been signed; we will update this page when it is.",
+  "voices.2": "We discussed field needs with Blue Sky Rescue and Minhang District Fire and Rescue in Shanghai. Both expressed interest in testing VoidReach. Field evaluations have not yet begun.",
   "voices.3": "Already happened",
-  "voices.4": "<li>Discussed frontline needs with Blue Sky Rescue and Minhang District Fire and Rescue</li><li>Both said they are willing to use it in evaluation (verbal; nothing in writing yet)</li>",
+  "voices.4": "<li>Discussed field search needs</li><li>Confirmed interest in testing from both teams</li>",
   "voices.5": "Planned",
-  "voices.6": "<li>Sign a letter of intent</li><li>Invite rescue teams to set and score the blind trials</li><li>In 2027, give first systems to interested teams for field evaluation</li>",
-  "voices.7": "<b>In their own words</b>Published here with their written consent, with date and rank of the unit. We don't have that permission yet, so this is left empty. Without written consent, we don't use anyone's logo or words.",
+  "voices.6": "<li>Invite rescue teams to set up and score blind trials</li><li>Donate one system to each team in 2027 for training evaluations</li>",
+  "voices.7": "<b>Interest in testing is not an endorsement.</b> We will not use team logos or quotes without written permission.",
   "tech.1": "Engineering detail: tip cap structure, battery and latency, main parameters (open to view)",
   "tech.2": "Engineering detail: pressure steps, stored energy and explosion safety (open to view)",
   "inno.1": "We didn't invent a new principle",
@@ -315,19 +315,19 @@ window.LM_EN = {
   "inno.3": "Already exists",
   "inno.4": "<li>Tip-eversion growth (Hawkes et al., 2017)</li><li>Cable routing in an external pocket (Coad et al., 2020)</li><li>Steering with pneumatic artificial muscles (Greer et al., 2017)</li><li>Field tests for urban search and rescue (SPROUT, 2024)</li>",
   "inno.5": "We borrow and integrate",
-  "inno.6": "<li>8 cm diameter, ≤15 kg in total, one-person carry<sup>*</sup></li><li>30 m network-cable control with the base away from the opening<sup>*</sup></li><li>Video, thermal and talk-back in a ≤130 g tip cap<sup>*</sup></li><li>Victim location sheet in INSARAG format (positioning accuracy to be measured)</li>",
+  "inno.6": "<li>8 cm diameter, ≤15 kg kit for one rescuer<sup>*</sup></li><li>Base at the entrance, remote control via 30 m cable<sup>*</sup></li><li>Video, thermal and audio in a ≤130 g tip cap<sup>*</sup></li><li>INSARAG-format location reports (accuracy untested)</li>",
   "inno.7": "What we add",
-  "inno.8": "<li>Approach mode: slower, pressure only 0.5 kPa above eversion pressure, tip force limited</li><li>Tiered pressure and hold-pressure by default, covering link loss, power loss, e-stop and aftershock withdrawal</li><li>Stay-in-place: once someone is found, it stays and stays online</li><li>Blind trials set by rescue teams (planned for 2027)</li>",
+  "inno.8": "<li>Approach mode to reduce speed and limit tip force</li><li>Pressure tiers and pressure hold on signal loss</li><li>External self-sealing pocket to protect the cable from pinching</li><li>Leave the tube in place to maintain contact</li>",
   "inno.9": "\"What we add\" are our design choices, not verified conclusions; numbers marked * are design targets.",
   "found.3": "Whether the body left in a void interferes with shoring and breaching, and how the tip is decontaminated after touching a casualty, our plan does not yet cover. We will add this after drills with rescue teams, and promise nothing until then.",
-  "evidence.45": "We had cited \"cables through the tail lumen\" as field-proven; that was a wrong citation (Coad et al., 2020 actually used a tip cap with an external zip pocket). We switched to external routing.",
-  "evidence.46": "\"Can squeeze through a gap 10% of its diameter\" had no traceable source; we deleted that target.",
-  "evidence.47": "Several citation details were wrong, and we corrected the sources.",
+  "evidence.45": "Full extension: about 6 minutes for 10 m after setup, separate from the 6 m bend test.",
+  "evidence.46": "Contact force: use a force plate to test the ≤20 N tip force target in approach mode.",
+  "evidence.47": "Monitoring: test whether video and two-way audio can run continuously for at least 12 hours.",
   "plan.1": "Field deployment and rollout",
   "plan.2": "The 10 m system will first be tested at rescue training grounds before entering procurement for fire and urban search and rescue equipment.",
   "plan.3": "One-person carry",
   "plan.4": "Case to void",
-  "plan.5": "Full 10 m reach",
+  "plan.5": "Extend 10 m after setup",
   "plan.6": "About 6 min<sup>*</sup>",
   "plan.7": "<sup>*</sup> Targets for the 10 m system, pending validation.",
   "plan.8": "See the rescue deployment workflow <span aria-hidden=\"true\">↗</span>",
@@ -355,12 +355,12 @@ window.LM_EN = {
   "plan.30": "Seed funding plan",
   "plan.31": "US$1,000,000",
   "plan.32": "The plan allocates 35% to development, 15% to blind trials and certification, and 20% to pilots and the first production batch. The remaining 30% covers outreach, donations, operations, intellectual property, insurance and reserves.",
-  "plan.33": "The business plan projects annual operating break-even in 2031, with US$2.62 million in revenue and US$230,000 in operating profit that year.",
+  "plan.33": "We project our first annual operating profit in 2031: US$230,000 on US$2.62 million in revenue. Earlier losses would still need to be recovered.",
   "team.5": "Guidance and exchange",
   "guide.1": "<b>Faculty supervisor</b><span>Project guidance</span>",
   "guide.2": "<b>Rescue safety officer</b><span>Field safety and evaluation</span>",
   "guide.3": "<b>Medical adviser</b><span>Reviews approach and communication workflows</span>",
-  "guide.4": "<b>Exchange partners</b><span>Blue Sky Rescue · Minhang District Fire and Rescue, Shanghai (letter of intent pending)</span>",
+  "guide.4": "<b>Field discussions</b><span>Blue Sky Rescue · Minhang District Fire and Rescue, Shanghai</span>",
   "mission.11": "See the failure table →",
   "mission.12": "See when to use and when not to →",
   "mission.13": "See how we verify →",
@@ -368,7 +368,8 @@ window.LM_EN = {
   "mission.15": "Numbers marked * are design targets, not measurements; VoidReach has not been used in a real rescue.",
   "mission.16": "See how to read the numbers →",
   "mission.17": "Giving back",
-  "mission.18": "For every five systems sold, we donate one to a volunteer rescue team."
+  "mission.18": "We plan to donate one system to a volunteer rescue team for every five sold.",
+  "foot.afad": "Türkiye’s Disaster and Emergency Management Authority (AFAD): rescue figures after the earthquakes."
  },
  "data": {
   "specs": [
@@ -377,7 +378,8 @@ window.LM_EN = {
     [
      [
       "Diameter × length",
-      "8 cm × 10 m"
+      "8 cm × 10 m",
+      1
      ],
      [
       "Material",
@@ -389,13 +391,14 @@ window.LM_EN = {
       1
      ],
      [
-      "Growth speed",
-      "About 3 cm/s",
+      "Full extension",
+      "≈6 min for 10 m after setup",
       1
      ],
      [
       "Seam strength",
-      "≥5 N/mm (safety factor 5 at 25 kPa)"
+      "≥5 N/mm (safety factor 5 at 25 kPa)",
+      1
      ]
     ]
    ],
@@ -446,7 +449,7 @@ window.LM_EN = {
      ],
      [
       "Comms watchdog",
-      "Safe state after 300 ms"
+      "Stop feed and hold pressure after 300 ms of signal loss"
      ],
      [
       "Operating distance",
@@ -496,19 +499,15 @@ window.LM_EN = {
      ],
      [
       "Pressure approval line",
-      ">15 kPa needs search team leader confirmation"
+      "Above 15 kPa: safety officer approval"
      ],
      [
       "Mechanical relief",
-      "30 kPa"
+      "Protects against excess pressure during power loss"
      ],
      [
-      "Software hard limit",
+      "Hard limit",
       "25 kPa"
-     ],
-     [
-      "Stored energy",
-      "About 0.37 kJ at 10 kPa (body, adiabatic)"
      ],
      [
       "Entry",
@@ -540,8 +539,8 @@ window.LM_EN = {
     "d": "15 mm, class-D amplifier; for talking with the trapped person"
    },
    {
-    "n": "Compute node",
-    "d": "Luckfox Pico (RV1106), 100 Mbps Ethernet, onboard 6-axis IMU"
+    "n": "Sensor interface",
+    "d": "IMU for path estimation; computing stays at the base"
    },
    {
     "n": "Cap shell",
@@ -556,8 +555,8 @@ window.LM_EN = {
     "d": "100 Mbps Ethernet + 24 V power, 6-core, Kevlar-reinforced, ≤Ø4 mm"
    },
    {
-    "n": "Body + external pocket",
-    "d": "Ø80 TPU-coated nylon; grows by everting from the tip"
+    "n": "Body + external self-sealing pocket",
+    "d": "Ø80 mm TPU-coated nylon everts at the tip"
    },
    {
     "n": "Steering pouches",
@@ -568,44 +567,44 @@ window.LM_EN = {
    {
     "k": "lead",
     "m": "A",
-    "r": "Chief engineer and project manager",
-    "d": "System design, interface control documents, milestone reviews, fundraising, rescue partnerships"
+    "r": "Project lead",
+    "d": "System design, budget, rescue partnerships and fundraising"
    },
    {
     "k": "body",
     "m": "B",
     "r": "Body and fabrication",
-    "d": "Material testing, heat-seal DOE, quality inspection, steering pouch fabrication"
+    "d": "Materials, heat sealing, steering pouches and quality control"
    },
    {
     "k": "mech",
     "m": "C",
-    "r": "Base station and tip mechanics",
-    "d": "Pressure chamber, reel, backpack frame, tip cap iterations"
+    "r": "Mechanics",
+    "d": "Base station and reels"
    },
    {
     "k": "pneu",
     "m": "C",
     "r": "Pneumatics and control",
-    "d": "Pump and valve selection, closed-loop pressure, eversion pressure estimation, approach mode"
+    "d": "Pressure control and yield pressure estimation"
    },
    {
     "k": "emb",
     "m": "D",
     "r": "Embedded systems and power",
-    "d": "STM32 firmware, safety state machine, PCB, power"
+    "d": "Safety controller and power supply"
    },
    {
     "k": "tip",
     "m": "D",
     "r": "Tip node and comms",
-    "d": "Luckfox node, sensor drivers, cable, thermal management"
+    "d": "Tip sensors and communications"
    },
    {
     "k": "sw",
     "m": "E",
-    "r": "ROS 2, interface and testing",
-    "d": "Operator interface, recording, report export, test site and metrics, blind-trial design"
+    "r": "Software and testing",
+    "d": "Operator interface, mission reports and blind-trial design"
    }
   ],
   "sdg": [
@@ -631,28 +630,28 @@ window.LM_EN = {
     "reach": "Area",
     "u": "",
     "can": "An array of sensors picks up tapping and calls for help to narrow down the area",
-    "cannot": "Needs site-wide silence; can't detect a person who is unconscious or unable to tap; can't see the person"
+    "cannot": "Noise or a weak response can mask sounds; no visual check"
    },
    "pole": {
     "n": "Search camera (pole camera)",
     "reach": "3.4",
     "u": "m — stopped by the column",
     "can": "Reaches into openings for direct viewing; the camera head can pivot to look around corners",
-    "cannot": "The pole only goes in straight, so it can't get behind a corner; common models have poles about 2–6 m long (e.g. SearchCam 3000 at 2.34 m, LEADER Cam at 3.69 m)"
+    "cannot": "A straight pole typically extends 2–6 m but cannot follow a bend"
    },
    "crawl": {
     "n": "Tracked/snake robot",
     "reach": "Stuck",
     "u": "",
     "can": "Maneuvers in more open voids; reusable",
-    "cannot": "Easily gets stuck in narrow gaps and cluttered voids; its tether tangles easily"
+    "cannot": "Needs traction and room to pull the body through rubble"
    },
    "vine": {
     "n": "VoidReach",
     "reach": "",
     "u": "m, around 2 bends to the person (illustrative)",
-    "can": "Grows around obstacles to the trapped person; sees, talks, and stays in place",
-    "cannot": "Needs an entry ≥10 cm; grows at about 3 cm/s, slower than a handheld pole; turning radius still to be measured (estimated 20–40 cm)"
+    "can": "Field goal: follow bends and stay for video and two-way audio",
+    "cannot": "Covers a narrow path and uses a replaceable body. The 10 m design awaits testing."
    }
   }
  }

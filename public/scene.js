@@ -13,19 +13,23 @@
     if (thBtn) thBtn.disabled = !available;
   }
   if (!L || !T || !TX || !cv) { setSceneAvailable(false); return; }
-  const lite = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+  const compact = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let R;
   try {
-    R = new T.WebGLRenderer({ canvas: cv, antialias: !lite, powerPreference: lite ? 'default' : 'high-performance' });
+    R = new T.WebGLRenderer({ canvas: cv, antialias: !compact, powerPreference: compact ? 'default' : 'high-performance' });
   } catch (error) {
     setSceneAvailable(false);
     return;
   }
-  const POST = R.capabilities.isWebGL2 && R.extensions.has('EXT_color_buffer_float');
+  const gl = R.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const software = info && /swiftshader|llvmpipe|softpipe|software/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+  const lite = compact || software;
+  const POST = !software && R.capabilities.isWebGL2 && R.extensions.has('EXT_color_buffer_float');
   R.physicallyCorrectLights = true;
   if (!POST) { R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; }
-  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  R.shadowMap.enabled = !software; R.shadowMap.type = T.PCFSoftShadowMap;
 
   const scene = new T.Scene();
   const lin = h => new T.Color(h).convertSRGBToLinear();
@@ -143,7 +147,12 @@
   // 本体织物：TPU 涂层尼龙，ripstop 方格 + 局部粉尘
   const fab = canvas(256, 256, (g) => { g.fillStyle = '#e8611c'; g.fillRect(0, 0, 256, 256); const r = TX.rng(8); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() > .5 ? '255,200,160' : '120,40,5'},${r() * .12})`; g.fillRect(r() * 256, r() * 256, 2, 2); } g.strokeStyle = 'rgba(110,35,0,.13)'; g.lineWidth = 1.5; for (let i = 0; i <= 256; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); } for (let i = 0; i < 40; i++) { const x = r() * 256, y = r() * 256, rad = 10 + r() * 34; const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(160,150,135,.45)'); gr.addColorStop(1, 'rgba(160,150,135,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); } });
   const mVine = std({ map: tex(fab, 1), roughness: .55, bumpMap: tex(fab, 1, false), bumpScale: .002 }, .32, 9);
-  mVine.map.repeat.set(90, 1); mVine.bumpMap.repeat.set(90, 1);
+  // Fixed witness marks make it possible to track the deployed wall against rubble.
+  const fabricPrint = fab.getContext('2d');
+  fabricPrint.fillStyle = '#ffd58e';
+  fabricPrint.fillRect(10, 0, 4, 256);
+  fabricPrint.fillRect(18, 0, 2, 256);
+  mVine.map.repeat.set(32, 1); mVine.bumpMap.repeat.set(32, 1);
   const mPocket = std({ color: lin(0x8a3408), roughness: .7 }, .3, 9);
   const cBrushed = canvas(128, 128, (g, w, h) => {
     const r = TX.rng(705);
@@ -691,6 +700,11 @@
     const lens = reg(new T.Mesh(new T.SphereGeometry(.009, 20, 12), mGlass), 23, false); lens.scale.z = .37; lens.position.z = .036; tip.add(lens);
     for (let i = 0; i < 4; i++) { const l = new T.Mesh(new T.SphereGeometry(.0043, 8, 6), mLed); const a = i / 4 * Math.PI * 2 + .78; l.position.set(Math.cos(a) * .022, Math.sin(a) * .022, .035); tip.add(l); noTh.push(l); }
     const cb = reg(new T.Mesh(new T.BoxGeometry(.016, .012, .022), mDark), 20); cb.position.set(0, .05, -.02); tip.add(cb);
+    // Rounded fabric return behind the rigid sensor cap. Overlap one
+    // tessellation interval so the fixed outer tube never detaches.
+    const lip = reg(new T.Mesh(new T.TorusGeometry(.026, .014, 12, radial), mVine), 14);
+    lip.position.z = -.051;
+    tip.add(lip);
   } scene.add(tip);
 
   /* ---------- 灯光（物理单位：坎德拉；距离平方衰减） ---------- */
@@ -829,10 +843,10 @@
   const dark = document.getElementById('dark');
   const hero = document.getElementById('top');
   let mouse = new T.Vector2(0, 0), hasMouse = false, thermal = 0, thTarget = 0, wipe = 1, autoTh = 0, arrivedOnce = false;
-  const T0 = performance.now(), INTRO_L = 4.2, INTRO_MS = 20000;   // 首屏：藤蔓自动向废墟里长一段（约 20 s），之后由滚动接管
   let Lcur = 0, last = performance.now(), visible = true, hasContext = true, shockT = -1e9, shockDone = false;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hasMouse = true; mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); }, { passive: true });
   function setThermal(on) { thTarget = on ? 1 : 0; wipe = 0; thBtn.setAttribute('aria-pressed', on); body.classList.toggle('thermal', on); }
+  if (thBtn.getAttribute('aria-pressed') === 'true') setThermal(true);
   thBtn.addEventListener('click', () => { autoTh = 0; setThermal(thTarget < .5); });
   addEventListener('keydown', e => { if (!thBtn.disabled && (e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') && !body.classList.contains('day')) { autoTh = 0; setThermal(thTarget < .5); } });
   cv.addEventListener('webglcontextlost', e => {
@@ -851,7 +865,7 @@
 
   function resize() {
     const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
-    const budget = lite ? 1.35e6 : 3.3e6;
+    const budget = software ? 320000 : lite ? 1.35e6 : 3.3e6;
     const ratio = Math.min(devicePixelRatio || 1, lite ? 1.35 : 2, Math.sqrt(budget / (w * h)));
     R.setDrawingBufferSize(w, h, ratio);
     cam.aspect = w / h;
@@ -896,9 +910,7 @@
     const p = progress();
     const dr = dark.getBoundingClientRect();
     const show = dr.bottom > innerHeight * .1; if (show !== visible) { visible = show; cv.style.visibility = show ? 'visible' : 'hidden'; body.classList.toggle('day', !show); if (!show && thTarget > 0) setThermal(false); }
-    const grow = Math.max(0, Math.min(1, (p - .05) / .93)), el = now - T0;
-    const introL = RM ? INTRO_L * .6 : INTRO_L * Math.min(1, Math.max(0, (el - 1800) / INTRO_MS));
-    const Ltarget = Math.max(grow * TOTAL, introL);
+    const Ltarget = Math.min(1, p / .98) * TOTAL;
     Lcur += (Ltarget - Lcur) * Math.min(1, dt * (RM ? 30 : 5));
     const arrived = Lcur > TOTAL - .03;
     const approach = !arrived && Lcur > TOTAL - .6;
@@ -909,15 +921,15 @@
     elL.textContent = Ls; elP.textContent = press.toFixed(1); elM.textContent = mode;
     mL.textContent = Ls + ' m'; mP.textContent = press.toFixed(1) + ' kPa'; mM.textContent = mode;
     if (!visible || !hasContext) return;
-    // The concept image covers the canvas at the top until the view scrolls past it or thermal is enabled.
+    // The independent cutaway covers the canvas until scrolling or thermal mode.
     if (thTarget === 0 && hero.getBoundingClientRect().bottom >= innerHeight - .5) return;
 
     setDraw(Lcur);
     const tp = pointAt(Lcur), tt = tanAt(Lcur);
-    tip.position.copy(tp).addScaledVector(tt, .03); tip.lookAt(v3.copy(tip.position).add(tt)); tip.visible = Lcur > .005;
+    tip.position.copy(tp).addScaledVector(tt, .041); tip.lookAt(v3.copy(tip.position).add(tt)); tip.visible = Lcur > .005;
 
     // 相机：远景（手持，轻微晃动）→ 跟随尖端（随生长轻微颠簸）
-    const b = Math.max(sstep(.01, .11, p), RM ? 1 : sstep(1800, 6800, el));   // 首屏掠过救援现场，随后贴近尖端视角
+    const b = sstep(.005, .075, p);
     const back = Math.min(.62, .25 + Lcur * .3);
     const side = new T.Vector3().crossVectors(tanAt(Lcur), up).normalize();
     const ar = sstep(TOTAL - 1.2, TOTAL, Lcur);   // 接近被困者：镜头偏到侧上方，让手露出来
@@ -999,7 +1011,7 @@
       const bg = scene.background; scene.background = null; const fg = scene.fog; scene.fog = null;
       R.shadowMap.enabled = false;
       R.setRenderTarget(thRT); R.setClearColor(0x120028, 1); R.render(scene, cam); R.setRenderTarget(null); R.setClearColor(0x000000, 1);
-      R.shadowMap.enabled = true;
+      R.shadowMap.enabled = !software;
       scene.background = bg; scene.fog = fg;
       for (const m of thermalList) m.material = m.userData.mat;
       for (const m of noTh) m.visible = m.userData.v; tipL.visible = true;

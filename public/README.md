@@ -1,6 +1,6 @@
 # VoidReach
 
-废墟搜救软体机器人的双语项目展示。网页、交互模拟、图片与字体均随包提供。网站为静态站点，解压后可直接预览，也可从 GitHub 仓库部署。
+废墟搜救软体机器人的双语项目展示。4 米原型已在实验室绕过障碍并回传视频；10 米现场版的功能与性能为设计目标，动画不是实测录像。网页、交互模拟、图片与字体均随包提供。网站为静态站点，解压后可直接预览，也可从 GitHub 仓库部署。
 
 ## 部署到 GitHub Pages
 
@@ -15,7 +15,7 @@
 
 解压后，用 Chrome、Edge 或 Firefox 打开 `index.html`。如果浏览器限制本地文件功能，可在解压目录运行 `python -m http.server 8000`，再在浏览器打开 `http://localhost:8000/`。
 
-页面右上角可以切换语言。也可在页面路径后加 `?lang=zh` 或 `?lang=en`。向下滚动进入实时 3D 模拟，支持 WebGL 的浏览器还可切换模拟热像。
+页面右上角可以切换语言。也可在页面路径后加 `?lang=zh` 或 `?lang=en`。首屏剖面动画示意布料从内部送到尖端并外翻，已展开的外壁基本不动。向下滚动进入实时 3D 模拟，支持 WebGL 的浏览器还可切换模拟热像。
 
 ## 图片来源
 
@@ -26,4 +26,4 @@
 ## 第三方代码及字体
 
 - Three.js r149 使用 MIT 许可证，见 [随包许可文件](vendor/three.LICENSE.txt)。
-- Barlow Condensed、JetBrains Mono 和 Noto Sans SC 使用 SIL Open Font License。参见 [Barlow Condensed](fonts/barlow-condensed.OFL.txt)、[JetBrains Mono](fonts/jetbrains-mono.OFL.txt) 和 [Noto Sans SC](fonts/noto-sans-sc.OFL.txt) 随包许可文件。
+- 中文使用设备系统字体。Barlow Condensed 和 JetBrains Mono 使用 SIL Open Font License，参见 [Barlow Condensed](fonts/barlow-condensed.OFL.txt) 和 [JetBrains Mono](fonts/jetbrains-mono.OFL.txt) 随包许可文件。

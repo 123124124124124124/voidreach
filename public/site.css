@@ -2,12 +2,13 @@
    IDEA   网站就是一次生长：滚动 = 藤蔓从洞口长进坍塌空腔，读数从 0 走到到达
    PICTURE 实时渲染的废墟（楼板、钢筋、碎石、粉尘、手电光），橙色本体在其中生长
    COLOUR 废墟黑 + 混凝土灰；藤蔓橙 = 体温色，只用于生命、关键数字、本体与行动；读数青只用于 HUD；后半段图纸白
-   TYPE   Noto Sans SC 900 标题 / 400 正文；Barlow Condensed 数字；JetBrains Mono 仪表读数
+   TYPE   系统中文字体；Barlow Condensed 数字；JetBrains Mono 仪表读数
    LAYOUT 全屏场景铺底，文字面板浮在左侧；手机端面板全宽、读数移到底栏 */
 :root{color-scheme:dark;--void:#0b0c0d;--ink:#ece8e1;--mute:#a7a39c;--line:rgba(236,232,225,.14);--panel:rgba(12,13,14,.8);--org:#ff6b1f;--org2:#ff9a5c;--cyan:#5ed6c8;--warn:#f5c33b;--paper:#f2f1ed;--ink2:#151513;--mute2:#5a5853;--line2:#d6d3cb;--num:"Barlow Condensed","Noto Sans SC",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--void);color:var(--ink);font:16px/1.7 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--void);color:var(--ink);font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+#thBtn[aria-busy="true"]{cursor:progress;border-style:dashed}
 img,svg{max-width:100%}
 a{color:inherit}
 h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
@@ -78,7 +79,14 @@ main{position:relative;z-index:2}
 .pn h2{margin-bottom:.45em}
 
 .hero{--hero-shade:linear-gradient(90deg,rgba(8,9,10,.82) 0%,rgba(8,9,10,.45) 46%,transparent 70%),linear-gradient(0deg,rgba(8,9,10,.7),transparent 40%);isolation:isolate;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:90px;padding-bottom:28px;background:var(--hero-shade)}
-body:not(.thermal):not(.nogl) .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hero-shade),url("img/still-void.webp") 69% 55%/cover no-repeat #0b0c0d}
+body:not(.thermal) .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 78% 45%,#202322,transparent 58%),#0b0c0d}
+#growth{position:absolute;width:43%;right:2%;top:46%;transform:translateY(-50%);pointer-events:none}
+#growth svg{width:100%;display:block}
+body.thermal #growth{visibility:hidden}
+@media(min-width:1001px){body:not(.thermal) .hero-in{max-width:min(760px,49vw)}}
+@media(max-width:1000px){
+  #growth{position:static;width:min(100%,520px);margin:0 auto 18px;transform:none}
+}
 body.thermal .concept-caption,body.nogl .concept-caption{display:none}
 .hero-in{max-width:760px}
 .kick{font-size:15px;color:var(--mute);margin-bottom:14px}
@@ -202,17 +210,17 @@ th{font-size:13px;color:var(--mute);font-weight:500;border-top:0}
 .gauge{min-width:200px}
 .g-track{position:relative;height:14px;border-radius:3px;display:flex;overflow:visible}
 .g-track i{display:block;height:100%}
-.g-track .z0{width:16.67%;background:#3a3b3c}
-.g-track .z1{width:16.67%;background:#2f8f7f}
-.g-track .z2{width:16.67%;background:#b8902a}
-.g-track .z3{width:50%;background:repeating-linear-gradient(135deg,#6b3214 0 6px,#4a230f 6px 12px)}
+.g-track .z0{width:20%;background:#3a3b3c}
+.g-track .z1{width:20%;background:#2f8f7f}
+.g-track .z2{width:20%;background:#b8902a}
+.g-track .z3{width:40%;background:repeating-linear-gradient(135deg,#6b3214 0 6px,#4a230f 6px 12px)}
 .g-track b{position:absolute;top:-6px;width:3px;height:26px;background:#fff;border-radius:2px;left:0;transform:translateX(-1px);transition:left .08s linear}
 .g-lab{position:relative;height:18px;font-size:11.5px;color:var(--mute);margin-top:6px}
 .g-lab span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
 .g-lab span:nth-child(1){left:0;transform:none}
-.g-lab span:nth-child(2){left:16.67%}
-.g-lab span:nth-child(3){left:33.33%}
-.g-lab span:nth-child(4){left:50%}
+.g-lab span:nth-child(2){left:20%}
+.g-lab span:nth-child(3){left:40%}
+.g-lab span:nth-child(4){left:60%}
 .g-lab span:nth-child(5){right:0;left:auto;transform:none}
 .pg-read{display:grid;grid-template-columns:repeat(2,auto);gap:6px 18px;font-family:var(--mono)}
 .pg-read b{font:500 20px var(--mono);color:var(--cyan);font-variant-numeric:tabular-nums}
